@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON HORIZON — Executive Strategy Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --crimson:#A51C30; --crimson-dark:#7A1423; --crimson-tint:#F9F0F2; --crimson-pale:#FDF5F6;
+  --ink:#111111; --charcoal:#333333; --steel:#5A5A5A; --mid:#888888; --light:#BBBBBB;
+  --rule:#DEDEDE; --wash:#F6F6F6; --white:#FFFFFF;
+  --green:#1A6B3A; --green-bg:#EEF7F2; --amber:#7A5A00; --amber-bg:#FFF8E6;
+  --font-d:'Playfair Display',Georgia,serif;
+  --font-b:'Source Serif 4',Georgia,serif;
+  --font-m:'DM Mono','Courier New',monospace;
+  --hh:60px; --sw:256px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{background:var(--white);color:var(--ink);font-family:var(--font-b);font-size:1rem;line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--wash)}::-webkit-scrollbar-thumb{background:var(--light);border-radius:3px}
+
+/* HEADER */
+.gh{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--crimson);display:flex;align-items:center;padding:0 20px;gap:14px;z-index:900;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.gl{font-family:var(--font-d);font-size:1.1rem;font-weight:700;color:var(--white);white-space:nowrap;flex-shrink:0}
+.gl span{display:block;font-size:.65rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.68);margin-top:1px}
+.gdiv{width:1px;height:30px;background:rgba(255,255,255,.25);flex-shrink:0}
+.gpi{flex:1;min-width:0}
+.gpiy{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.gpin{font-size:.85rem;color:var(--white);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnav{display:flex;gap:4px;flex-shrink:0}
+.nb{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.88);font-family:var(--font-b);font-size:.8rem;padding:6px 13px;cursor:pointer;border-radius:2px;transition:background .15s,color .15s;white-space:nowrap}
+.nb:hover{background:rgba(255,255,255,.22);color:var(--white)}
+.nb.active{background:var(--white);color:var(--crimson);font-weight:700}
+.ghb{display:none;background:none;border:none;color:var(--white);font-size:1.4rem;cursor:pointer;padding:4px 8px;flex-shrink:0}
+
+/* SCREENS */
+.screen{display:none;padding-top:var(--hh);min-height:100vh}
+.screen.active{display:block}
+
+/* SHARED */
+.layout-2col{display:grid;grid-template-columns:var(--sw) 1fr;min-height:calc(100vh - var(--hh))}
+.layout-1col{max-width:1100px;margin:0 auto;padding:32px 24px}
+.sh{font-family:var(--font-d);font-size:1.35rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.ss{font-size:.92rem;color:var(--steel);margin-bottom:22px;font-style:italic}
+.rl{border:none;border-top:2px solid var(--crimson);margin:0 0 24px}
+.card{background:var(--white);border:1px solid var(--rule)}
+.card-top{border-top:3px solid var(--crimson)}
+.ch{padding:13px 20px;background:var(--wash);border-bottom:1px solid var(--rule);font-family:var(--font-d);font-size:.92rem;font-weight:700;color:var(--ink)}
+.ch::before{content:'◆';color:var(--crimson);margin-right:8px;font-size:.65rem}
+.cb{padding:20px}
+.tag-c{display:inline-block;padding:1px 6px;background:var(--crimson-tint);border:1px solid var(--crimson);color:var(--crimson);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;border-radius:2px}
+.tag-b{display:inline-block;padding:1px 6px;background:var(--amber-bg);border:1px solid var(--amber);color:var(--amber);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;border-radius:2px}
+
+/* BUTTONS */
+.btn-p{background:var(--white);color:var(--crimson);border:none;font-family:var(--font-d);font-size:.95rem;font-weight:700;padding:13px 34px;cursor:pointer;border-radius:2px;transition:background .15s,transform .15s}
+.btn-p:hover{background:#f0e8ea;transform:translateY(-1px)}
+.btn-s{background:transparent;color:var(--white);border:2px solid rgba(255,255,255,.5);font-family:var(--font-b);font-size:.9rem;padding:11px 26px;cursor:pointer;border-radius:2px;transition:border-color .15s,background .15s}
+.btn-s:hover{border-color:var(--white);background:rgba(255,255,255,.1)}
+.ctrl-btn{background:var(--wash);border:1px solid var(--rule);color:var(--charcoal);font-family:var(--font-b);font-size:.85rem;padding:8px 16px;cursor:pointer;border-radius:2px;transition:background .12s,border-color .12s,color .12s}
+.ctrl-btn:hover{background:var(--crimson);border-color:var(--crimson);color:var(--white)}
+
+/* ── INTRO ── */
+.i-hero{background:var(--crimson);color:var(--white);padding:60px 40px 52px;text-align:center}
+.i-ey{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:18px}
+.i-title{font-family:var(--font-d);font-size:clamp(2.8rem,7vw,5.5rem);font-weight:900;line-height:1.05;color:var(--white);margin-bottom:18px}
+.i-sub{font-size:1.05rem;line-height:1.7;color:rgba(255,255,255,.82);max-width:580px;margin:0 auto 32px;font-style:italic}
+.i-stats{display:flex;justify-content:center;flex-wrap:wrap;max-width:680px;margin:0 auto 36px;border:1px solid rgba(255,255,255,.25)}
+.i-stat{flex:1;min-width:120px;padding:18px 20px;border-right:1px solid rgba(255,255,255,.2);text-align:center}
+.i-stat:last-child{border-right:none}
+.sv{font-family:var(--font-d);font-size:1.9rem;font-weight:700;color:var(--white);display:block;line-height:1}
+.sl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);display:block;margin-top:5px}
+.i-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.i-body{max-width:960px;margin:0 auto;padding:44px 24px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.i-card{padding:26px;border:1px solid var(--rule);border-top:3px solid var(--crimson)}
+.i-card-t{font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--crimson);margin-bottom:10px}
+.i-card p{font-size:.92rem;color:var(--charcoal);line-height:1.7;margin-bottom:10px}
+.i-card ul{list-style:none;margin-top:6px}
+.i-card ul li{font-size:.9rem;color:var(--charcoal);padding:6px 0 6px 16px;border-bottom:1px solid var(--rule);position:relative;line-height:1.5}
+.i-card ul li::before{content:'—';position:absolute;left:0;color:var(--crimson);font-weight:700}
+.i-warn{max-width:960px;margin:0 auto;padding:0 24px 44px}
+.warn-box{padding:18px 22px;background:var(--crimson-tint);border-left:4px solid var(--crimson);font-size:.9rem;color:var(--crimson-dark);line-height:1.7}
+
+/* ── SIDEBAR ── */
+.sb{background:var(--wash);border-right:1px solid var(--rule);position:sticky;top:var(--hh);height:calc(100vh - var(--hh));overflow-y:auto}
+.sb-sec{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);font-weight:700;padding:18px 16px 8px;border-bottom:1px solid var(--rule)}
+.pb{width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--rule);color:var(--charcoal);font-family:var(--font-b);font-size:.85rem;padding:11px 16px;cursor:pointer;transition:background .12s,color .12s;display:flex;align-items:flex-start;gap:8px;line-height:1.4}
+.pb:hover{background:var(--white);color:var(--crimson)}
+.pb.active{background:var(--white);color:var(--crimson);font-weight:700;border-left:3px solid var(--crimson);padding-left:13px}
+.pb.done{color:var(--green)}
+.pn{font-family:var(--font-m);font-size:.7rem;color:var(--mid);flex-shrink:0;margin-top:2px;min-width:22px}
+.pb.active .pn{color:var(--crimson)}
+
+/* ── F-MAIN ── */
+.fm{padding:28px 28px 40px;overflow-y:auto;background:var(--white)}
+
+/* VITALS */
+.vg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px}
+.vc{background:var(--white);border:1px solid var(--rule);border-top:3px solid var(--light);padding:14px 12px 12px;transition:border-top-color .3s}
+.vc.healthy{border-top-color:var(--green)}.vc.warning{border-top-color:#B07000}.vc.critical{border-top-color:var(--crimson)}
+.vl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:7px;font-weight:600}
+.vv{font-family:var(--font-d);font-size:1.55rem;font-weight:700;color:var(--ink);line-height:1;transition:color .3s}
+.vc.healthy .vv{color:var(--green)}.vc.warning .vv{color:#7A5A00}.vc.critical .vv{color:var(--crimson);animation:pulse 1.8s ease-in-out infinite}
+.vd{font-size:.72rem;color:var(--steel);margin-top:4px}.vd.up{color:var(--green)}.vd.down{color:var(--crimson)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* TIMELINE GRAPHIC */
+.tl-wrap{background:var(--wash);border:1px solid var(--rule);padding:18px;margin-bottom:22px;overflow-x:auto}
+.tl-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);font-weight:600;margin-bottom:12px}
+.tl-track{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;min-width:560px}
+.th{background:var(--white);border:1px solid var(--rule);padding:7px 5px;text-align:center;cursor:pointer;transition:background .12s,border-color .12s;border-radius:2px}
+.th:hover{border-color:var(--crimson)}.th.active{background:var(--crimson);border-color:var(--crimson)}.th.done{background:var(--green-bg);border-color:var(--green)}
+.th.crisis-h{border-color:var(--crimson);background:var(--crimson-pale)}.th.board-h{border-color:#B07000;background:var(--amber-bg)}
+.tn{font-family:var(--font-m);font-size:.7rem;color:var(--charcoal)}.tna{font-size:.6rem;color:var(--steel);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}.ty{font-size:.56rem;color:var(--mid);margin-top:1px}
+.th.active .tn,.th.active .tna,.th.active .ty{color:var(--white)}
+
+/* PHASE DETAIL */
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.pd-card{border:1px solid var(--rule);padding:18px}
+.pd-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--crimson);font-weight:700;margin-bottom:9px}
+.pd-card p{font-size:.9rem;color:var(--charcoal);line-height:1.7}
+.del-list{list-style:none;margin-top:9px}
+.del-list li{font-size:.88rem;color:var(--charcoal);padding:6px 0 6px 17px;border-bottom:1px solid var(--rule);position:relative;line-height:1.5}
+.del-list li::before{content:'→';position:absolute;left:0;color:var(--crimson);font-weight:700}
+.fac-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+
+/* TIMELINE TABLE */
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:2px;margin-top:8px}
+.tt{width:100%;border-collapse:collapse;font-size:.86rem;min-width:680px}
+.tt th{background:var(--ink);color:var(--white);font-family:var(--font-d);font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:11px 13px;text-align:left;white-space:nowrap}
+.tt td{padding:11px 13px;border-bottom:1px solid var(--rule);color:var(--charcoal);vertical-align:top;line-height:1.5}
+.tt tr:last-child td{border-bottom:none}.tt tr:hover td{background:var(--wash)}
+.tt tr.is-c td{background:var(--crimson-pale)}.tt tr.is-b td{background:var(--amber-bg)}
+.hb{font-family:var(--font-m);font-size:.76rem;font-weight:500;color:var(--crimson)}.phn{font-weight:600;color:var(--ink)}
+
+/* ── ROLES ── */
+.role-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+.rt{background:var(--wash);border:1px solid var(--rule);color:var(--charcoal);font-family:var(--font-b);font-size:.9rem;padding:9px 18px;cursor:pointer;border-radius:2px;transition:background .12s,color .12s,border-color .12s;display:flex;align-items:center;gap:7px}
+.rt:hover{border-color:var(--crimson);color:var(--crimson)}.rt.active{background:var(--crimson);border-color:var(--crimson);color:var(--white);font-weight:700}
+.rp{display:none}.rp.active{display:block}
+.rh{color:var(--white);padding:26px 30px;margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rh-ceo{background:var(--crimson)}.rh-cfo{background:#1A5C36}.rh-cmo{background:#1A3A6B}.rh-coo{background:#4A2060}.rh-cpo{background:#8A4A00}.rh-chro{background:#7A1423}
+.rh-l .rn{font-family:var(--font-d);font-size:1.55rem;font-weight:700;color:var(--white);line-height:1.1}
+.rh-l .rm{font-size:.92rem;color:rgba(255,255,255,.78);font-style:italic;margin-top:5px}
+.rh-k{text-align:right;flex-shrink:0}.rh-kl{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:3px}
+.rh-kv{font-family:var(--font-d);font-size:2rem;font-weight:700;color:var(--white);line-height:1}
+.rh-kn{font-size:.78rem;color:rgba(255,255,255,.72);margin-top:3px}
+.dg{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-bottom:18px}
+.ds-item{padding:13px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+.ds-item:last-child{border-bottom:none;padding-bottom:0}
+.dsn{font-size:.9rem;font-weight:600;color:var(--ink);margin-bottom:3px}
+.dsd{font-size:.83rem;color:var(--steel);line-height:1.55}
+.dsr{text-align:right}
+.dsm{font-family:var(--font-d);font-size:1.25rem;font-weight:700;color:var(--ink)}
+.dsm.good{color:var(--green)}.dsm.warn{color:#7A5A00}.dsm.bad{color:var(--crimson)}
+.dss{font-size:.7rem;color:var(--steel);font-family:var(--font-m);margin-top:2px}
+.dss.good{color:var(--green)}.dss.warn{color:#7A5A00}.dss.bad{color:var(--crimson)}
+.lv-item{padding:15px 0;border-bottom:1px solid var(--rule)}
+.lv-item:last-child{border-bottom:none;padding-bottom:0}
+.lvn{font-size:.9rem;font-weight:600;color:var(--ink);margin-bottom:5px}
+.lvd{font-size:.83rem;color:var(--steel);line-height:1.55;margin-bottom:11px}
+.lvr{display:flex;align-items:center;gap:10px}
+.lvs{-webkit-appearance:none;flex:1;height:4px;background:var(--rule);border-radius:2px;outline:none;cursor:pointer}
+.lvs::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--crimson);border-radius:50%;cursor:pointer;border:2px solid var(--white);box-shadow:0 0 0 1px var(--crimson)}
+.lvv{font-family:var(--font-m);font-size:.85rem;color:var(--crimson);font-weight:500;min-width:36px;text-align:right}
+.lvc{font-size:.78rem;color:var(--steel);font-style:italic;margin-top:7px;padding:7px 11px;background:var(--wash);border-left:3px solid var(--rule);line-height:1.5}
+.fr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+.fr-item{padding:15px;border:1px solid var(--rule);background:var(--crimson-pale);border-left:3px solid var(--crimson)}
+.fr-roles{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);font-weight:700;margin-bottom:7px}
+.fr-desc{font-size:.86rem;color:var(--charcoal);line-height:1.6;margin-bottom:7px}
+.fr-math{font-family:var(--font-m);font-size:.76rem;color:var(--crimson-dark);background:var(--white);padding:5px 9px;border:1px solid var(--rule)}
+
+/* ── CRISIS ── */
+.ci{text-align:center;margin-bottom:36px;padding:28px 22px;background:var(--crimson-tint);border:1px solid var(--crimson)}
+.ci .ey{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--crimson);font-weight:700;margin-bottom:7px}
+.ci h2{font-family:var(--font-d);font-size:1.75rem;font-weight:700;color:var(--crimson-dark);margin-bottom:7px}
+.ci p{font-size:.92rem;color:var(--steel);font-style:italic}
+.cc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px}
+.cc{border:1px solid var(--rule);border-top:4px solid var(--crimson);background:var(--white);display:flex;flex-direction:column}
+.cc.injected{border-color:var(--crimson);box-shadow:0 0 0 2px var(--crimson-tint)}
+.cc-top{padding:16px 18px 13px;border-bottom:1px solid var(--rule);background:var(--crimson-pale)}
+.cc-il{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--crimson);font-weight:700;margin-bottom:5px}
+.cc-n{font-family:var(--font-d);font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.25;margin-bottom:9px}
+.cc-af{display:flex;gap:4px;flex-wrap:wrap}
+.ab{font-size:.66rem;letter-spacing:.08em;padding:2px 7px;background:var(--white);border:1px solid var(--crimson);color:var(--crimson);font-weight:600;border-radius:2px}
+.cc-body{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.cc-sc{font-size:.9rem;color:var(--charcoal);line-height:1.65;margin-bottom:13px}
+.cc-im{list-style:none;margin-bottom:13px}
+.cc-im li{font-size:.83rem;color:var(--charcoal);padding:5px 0 5px 17px;border-bottom:1px solid var(--rule);position:relative;line-height:1.5}
+.cc-im li::before{content:'▸';position:absolute;left:0;color:var(--crimson)}
+.cc-math{background:var(--wash);border:1px solid var(--rule);border-left:3px solid var(--crimson);padding:11px 13px;margin-bottom:13px}
+.cc-mt{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--crimson);font-weight:700;margin-bottom:7px}
+.cc-mi{font-family:var(--font-m);font-size:.76rem;color:var(--charcoal);padding:2px 0;line-height:1.5}
+.cc-dl{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:600;margin-bottom:7px}
+.do{border:1px solid var(--rule);padding:9px 13px;margin-bottom:5px;cursor:pointer;transition:background .12s,border-color .12s;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-radius:2px}
+.do:hover{border-color:var(--crimson);background:var(--crimson-pale)}.do.selected{border-color:var(--crimson);background:var(--crimson-tint)}
+.do-t{font-size:.86rem;color:var(--ink);line-height:1.4}.do-c{font-size:.74rem;color:var(--steel);text-align:right;flex-shrink:0;max-width:130px;line-height:1.4}
+.ib{width:100%;background:var(--crimson);border:none;color:var(--white);font-family:var(--font-d);font-size:.88rem;font-weight:700;padding:12px;cursor:pointer;border-radius:2px;transition:background .15s;margin-top:auto;letter-spacing:.02em}
+.ib:hover{background:var(--crimson-dark)}.ib.done{background:var(--green);cursor:default}
+
+/* ── BOARD ── */
+.bh{background:var(--crimson);color:var(--white);padding:26px 30px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.bt{font-family:var(--font-d);font-size:1.55rem;font-weight:700}.bs{font-size:.9rem;font-style:italic;color:rgba(255,255,255,.78);margin-top:3px}
+.bbadge{padding:7px 18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-size:.8rem;letter-spacing:.1em;color:var(--white);font-weight:600;border-radius:2px;text-transform:uppercase}
+.stabs{display:flex;gap:7px;margin-bottom:22px;flex-wrap:wrap}
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.bqs{list-style:none;padding:6px 0}
+.bqs li{padding:12px 20px 12px 36px;border-bottom:1px solid var(--rule);font-size:.88rem;color:var(--charcoal);line-height:1.6;cursor:pointer;transition:background .1s;position:relative}
+.bqs li:last-child{border-bottom:none}.bqs li:hover{background:var(--wash)}
+.bqs li::before{content:'"';position:absolute;left:16px;top:11px;color:var(--crimson);font-size:1.3rem;font-family:var(--font-d);line-height:1}
+.ac{background:var(--white);border:1px solid var(--rule);border-top:4px solid var(--crimson);margin-bottom:22px}
+.ach{padding:18px 22px;background:var(--crimson-pale);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ai{width:46px;height:46px;background:var(--crimson);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1.2rem;border-radius:50%;flex-shrink:0}
+.an{font-family:var(--font-d);font-size:1.05rem;font-weight:700;color:var(--crimson-dark)}
+.ast{font-size:.78rem;color:var(--crimson);font-weight:600;margin-top:2px}
+.ab-body{padding:18px 22px}
+.ab-body>p{font-size:.9rem;color:var(--charcoal);line-height:1.7;margin-bottom:14px}
+.ad{list-style:none}
+.ad li{padding:11px 0 11px 21px;border-bottom:1px solid var(--rule);font-size:.88rem;color:var(--charcoal);line-height:1.6;position:relative}
+.ad li::before{content:'◆';position:absolute;left:0;color:var(--crimson);font-size:.6rem;top:15px}
+.fnote{margin-top:14px;padding:13px 16px;background:var(--amber-bg);border-left:4px solid #B07000;font-size:.86rem;color:#5A3A00;font-style:italic;line-height:1.6}
+
+/* ── SCORING ── */
+.f-card{background:var(--white);border:1px solid var(--rule);border-top:4px solid var(--crimson);margin-bottom:22px}
+.f-hdr{padding:14px 22px;background:var(--wash);border-bottom:1px solid var(--rule);font-family:var(--font-d);font-size:1rem;font-weight:700;color:var(--ink)}
+.f-hdr::before{content:'◆';color:var(--crimson);margin-right:9px;font-size:.65rem}
+.f-body{padding:22px}
+.fml{font-family:var(--font-m);font-size:.86rem;color:var(--ink);background:var(--wash);border:1px solid var(--rule);border-left:4px solid var(--crimson);padding:16px 20px;line-height:2;margin-bottom:18px;overflow-x:auto;white-space:pre}
+.lg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.li{padding:11px 14px;border:1px solid var(--rule);background:var(--wash)}
+.lv{font-family:var(--font-m);font-size:.86rem;font-weight:600;color:var(--crimson);margin-bottom:4px}
+.ld{font-size:.8rem;color:var(--charcoal);line-height:1.55}
+.casc-chain{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.cn{background:var(--wash);border:1px solid var(--rule);padding:11px 13px;text-align:center;min-width:100px;flex:1}
+.cn.bad{background:var(--crimson-pale);border-color:var(--crimson)}
+.cnl{font-size:.68rem;color:var(--steel);letter-spacing:.08em;text-transform:uppercase}
+.cnv{font-family:var(--font-d);font-size:1.1rem;font-weight:700;color:var(--ink);margin-top:3px}
+.cn.bad .cnv{color:var(--crimson)}
+.ca{font-size:1.1rem;color:var(--mid);padding:0 5px;flex-shrink:0}
+.casc-note{padding:13px 16px;background:var(--crimson-tint);border-left:4px solid var(--crimson);font-size:.86rem;color:var(--crimson-dark);line-height:1.65;font-style:italic}
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.sc-card{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.sc-top{padding:13px 16px;border-bottom:1px solid var(--rule)}
+.sc-rn{font-family:var(--font-d);font-size:.95rem;font-weight:700;color:var(--ink)}
+.sc-m{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-bottom:1px solid var(--rule);font-size:.86rem}
+.sc-m:last-child{border-bottom:none}.sc-mn{color:var(--steel)}.sc-mv{font-weight:600;font-family:var(--font-m);font-size:.82rem}
+.sc-mv.good{color:var(--green)}.sc-mv.warn{color:#7A5A00}.sc-mv.bad{color:var(--crimson)}
+.sc-bw{height:5px;background:var(--rule)}.sc-b{height:100%;background:var(--green);transition:width .8s ease}
+.sc-b.warn{background:#B07000}.sc-b.bad{background:var(--crimson)}
+.ev-card{background:var(--white);border:1px solid var(--rule);border-top:4px solid var(--crimson);margin-bottom:22px}
+.ev-comps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.ev-c{padding:18px;border-right:1px solid var(--rule);text-align:center}
+.ev-c:last-child{border-right:none}
+.ec-l{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:600;margin-bottom:7px}
+.ec-v{font-family:var(--font-d);font-size:1.45rem;font-weight:700;color:var(--ink)}
+.ec-v.bad{color:var(--crimson)}.ec-n{font-size:.73rem;color:var(--mid);margin-top:3px}
+.ev-final{padding:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}
+.evf-item{text-align:center}
+.evf-l{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:600;margin-bottom:5px}
+.evf-v{font-family:var(--font-d);font-size:2.2rem;font-weight:700}
+.evf-v.cur{color:var(--crimson)}.evf-v.tgt{color:var(--green)}.evf-v.gap{color:var(--crimson)}
+
+/* ── MODAL ── */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.mo.open{display:flex}
+.mb{background:var(--white);border-top:4px solid var(--crimson);max-width:660px;width:100%;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.mh{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;background:var(--wash);flex-shrink:0}
+.mt{font-family:var(--font-d);font-size:1.05rem;font-weight:700;color:var(--ink)}
+.mc{background:none;border:none;font-size:1.3rem;color:var(--steel);cursor:pointer;transition:color .12s;line-height:1}
+.mc:hover{color:var(--crimson)}
+.mbody{padding:22px;overflow-y:auto;font-size:.9rem;color:var(--charcoal);line-height:1.75}
+.mbody h3{font-family:var(--font-d);font-size:.88rem;font-weight:700;color:var(--crimson);text-transform:uppercase;letter-spacing:.1em;margin:20px 0 9px;padding-bottom:5px;border-bottom:1px solid var(--rule)}
+.mbody h3:first-child{margin-top:0}
+.mbody ul{list-style:none}
+.mbody ul li{padding:6px 0 6px 17px;border-bottom:1px solid var(--rule);position:relative}
+.mbody ul li::before{content:'—';position:absolute;left:0;color:var(--crimson);font-weight:700}
+
+/* ── TOAST ── */
+.tc{position:fixed;top:68px;right:18px;z-index:2000;display:flex;flex-direction:column;gap:7px;max-width:310px;width:100%}
+.toast{background:var(--white);border:1px solid var(--rule);border-left:4px solid var(--green);padding:13px 16px;box-shadow:0 4px 16px rgba(0,0,0,.12);animation:slideIn .25s ease}
+.toast.crisis{border-left-color:var(--crimson)}
+.tt-t{font-weight:700;font-size:.86rem;color:var(--ink);margin-bottom:3px}
+.tt-m{font-size:.8rem;color:var(--steel);line-height:1.5}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .gnav{display:none}.gnav.open{display:flex;flex-direction:column;position:fixed;top:var(--hh);right:0;left:0;background:var(--crimson-dark);padding:12px;gap:4px;z-index:800;box-shadow:0 4px 16px rgba(0,0,0,.2)}.gnav.open .nb{width:100%;text-align:left}
+  .ghb{display:flex}
+  .layout-2col{grid-template-columns:1fr}
+  .sb{position:static;height:auto;max-height:230px;overflow-y:auto;border-right:none;border-bottom:1px solid var(--rule)}
+  .vg{grid-template-columns:repeat(2,1fr)}
+  .pd-grid{grid-template-columns:1fr}
+  .dg{grid-template-columns:1fr}
+  .fr-grid{grid-template-columns:1fr}
+  .cc-grid{grid-template-columns:1fr}
+  .bg{grid-template-columns:1fr}
+  .sc-grid{grid-template-columns:repeat(2,1fr)}
+  .ev-comps{grid-template-columns:repeat(2,1fr)}
+  .lg{grid-template-columns:repeat(2,1fr)}
+  .i-body{grid-template-columns:1fr}
+  .rh{padding:20px}.rh-k{text-align:left}
+  .ev-final{flex-direction:column;align-items:flex-start}
+  .fm{padding:20px 16px}
+  .layout-1col{padding:20px 16px}
+  .i-hero{padding:40px 18px 36px}
+  .i-body{padding:30px 16px}.i-warn{padding:0 16px 30px}
+  .bh{padding:20px}
+  .casc-chain{gap:0}
+}
+@media(min-width:769px) and (max-width:1024px){
+  :root{--sw:210px}
+  .vg{grid-template-columns:repeat(3,1fr)}
+  .cc-grid{grid-template-columns:1fr 1fr}
+  .sc-grid{grid-template-columns:repeat(2,1fr)}
+  .ev-comps{grid-template-columns:repeat(2,1fr)}
+  .lg{grid-template-columns:repeat(2,1fr)}
+  .fr-grid{grid-template-columns:1fr 1fr}
+  .dg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="gh">
+  <div class="gl">IRON HORIZON <span>Executive Strategy Simulation</span></div>
+  <div class="gdiv"></div>
+  <div class="gpi"><div class="gpiy" id="hY">Year 1 · Q1</div><div class="gpin" id="hP">Pre-Simulation</div></div>
+  <nav class="gnav" id="gNav">
+    <button class="nb active" onclick="G('intro')">Overview</button>
+    <button class="nb" onclick="G('fac')">Control Deck</button>
+    <button class="nb" onclick="G('roles')">Dashboards</button>
+    <button class="nb" onclick="G('crisis')">Crisis Injects</button>
+    <button class="nb" onclick="G('board')">Board Review</button>
+    <button class="nb" onclick="G('score')">Valuation Engine</button>
+  </nav>
+  <button class="ghb" onclick="TN()">&#9776;</button>
+</header>
+<div class="tc" id="TC"></div>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="i-hero">
+    <p class="i-ey">A Business War-Game Simulation &mdash; Executive MBA Programme</p>
+    <h1 class="i-title">IRON HORIZON</h1>
+    <p class="i-sub">You have inherited a mid-market hardware company with &#8377;2,400 Crore in revenue, declining margins, and three years to prove its survival. Every decision has a price.</p>
+    <div class="i-stats">
+      <div class="i-stat"><span class="sv">12</span><span class="sl">Hours Runtime</span></div>
+      <div class="i-stat"><span class="sv">6</span><span class="sl">Executive Roles</span></div>
+      <div class="i-stat"><span class="sv">3</span><span class="sl">Crisis Events</span></div>
+      <div class="i-stat"><span class="sv">&#8377;2,400Cr</span><span class="sl">Opening Revenue</span></div>
+    </div>
+    <div class="i-cta">
+      <button class="btn-p" onclick="G('fac');ST('Simulation Live','Iron Horizon initialised. Begin Phase H0 orientation.',false)">Launch Simulation</button>
+      <button class="btn-s" onclick="OM('m-brief')">Read Company Brief</button>
+    </div>
+  </div>
+  <div class="i-body">
+    <div class="i-card">
+      <div class="i-card-t">The Business Context</div>
+      <p>Iron Horizon Manufacturing Ltd. is a 34-year-old mid-market hardware company headquartered in Pune. Annual revenue &#8377;2,400 Crore, 3,200 employees across four plants. Core problem: legacy products in structural decline, EBITDA margins compressed from 18.4% to 11.2%, and a generation of AI-native competitors moving fast.</p>
+      <ul>
+        <li>High-rate environment: corporate debt at 10.8%, constraining leverage</li>
+        <li>Talent flight: regrettable turnover at 14.2% vs. 8% benchmark</li>
+        <li>Supply chain vulnerability: single Tier-1 supplier for 84% of SKUs</li>
+        <li>Activist risk: Granite Capital believed to be building a position</li>
+      </ul>
+    </div>
+    <div class="i-card">
+      <div class="i-card-t">How the Simulation Works</div>
+      <p>Teams of 5&ndash;6 each take one C-suite role with private data. Decisions in one function cascade mathematically into others. There are no consequence-free choices.</p>
+      <ul>
+        <li>Three simulated fiscal years across 12 real hours</li>
+        <li>Three crisis events deployed by the facilitator at specific phases</li>
+        <li>Three formal Board Reviews with the facilitator as board</li>
+        <li>Final scoring via the Enterprise Valuation Formula</li>
+        <li>All trade-offs surface in open plenum &mdash; no side deals</li>
+      </ul>
+    </div>
+    <div class="i-card">
+      <div class="i-card-t">Six Executive Roles</div>
+      <ul>
+        <li><strong>CEO</strong> &mdash; Enterprise value, board alignment, culture score</li>
+        <li><strong>CFO</strong> &mdash; Free cash flow, DSCR, CapEx ROI</li>
+        <li><strong>CMO</strong> &mdash; Market share, CAC, LTV, brand index</li>
+        <li><strong>COO</strong> &mdash; Capacity utilisation, DIO, supplier SLA</li>
+        <li><strong>CPO</strong> &mdash; Tech debt, R&amp;D velocity, patent runway</li>
+        <li><strong>CHRO</strong> &mdash; Regrettable turnover, productivity, upskilling</li>
+      </ul>
+    </div>
+    <div class="i-card">
+      <div class="i-card-t">Scoring Principle</div>
+      <p>Teams are scored on final Enterprise Value &mdash; but also on the quality of reasoning. A team that makes hard choices and articulates trade-offs scores higher than one that gets lucky but cannot explain the numbers.</p>
+      <ul>
+        <li>EV Formula: EBITDA &times; Multiple &times; Narrative modifier</li>
+        <li>Adjusted for market share velocity and morale penalty</li>
+        <li>Target EV by Year 3 Q4: &#8377;22 Crore</li>
+        <li>Opening EV: &#8377;18.4 Crore &mdash; the gap must be closed</li>
+      </ul>
+    </div>
+  </div>
+  <div class="i-warn"><div class="warn-box"><strong>Facilitator Note:</strong> This simulation enforces mathematically linked cross-functional consequences. A decision in one role cascades into peer dashboards. Do not allow teams to resolve conflicts privately &mdash; all trade-offs must surface in the board plenum. The facilitator plays the Board at H3, H8, and H11, and plays Granite Capital (Activist Investor) at H9.</div></div>
+</div>
+
+<!-- FACILITATOR CONTROL DECK -->
+<div id="screen-fac" class="screen">
+  <div class="layout-2col">
+    <aside class="sb">
+      <div class="sb-sec">Simulation Phases</div>
+      <button class="pb active" onclick="SP(0,this)"><span class="pn">H0</span>Orientation &amp; Role Assumption</button>
+      <button class="pb" onclick="SP(1,this)"><span class="pn">H1</span>Baseline Analysis</button>
+      <button class="pb" onclick="SP(2,this)"><span class="pn">H2</span>Functional Planning &amp; Budget Wars</button>
+      <button class="pb" onclick="SP(3,this)"><span class="pn">H3</span>Year 1 Board Review <span class="tag-b">Board</span></button>
+      <button class="pb" onclick="SP(4,this)"><span class="pn">H4</span>Crisis I &mdash; AI Competitor <span class="tag-c">Crisis</span></button>
+      <button class="pb" onclick="SP(5,this)"><span class="pn">H5</span>Strategic Pivot</button>
+      <button class="pb" onclick="SP(6,this)"><span class="pn">H6</span>Crisis II &mdash; Supplier Collapse <span class="tag-c">Crisis</span></button>
+      <button class="pb" onclick="SP(7,this)"><span class="pn">H7</span>Emergency Session</button>
+      <button class="pb" onclick="SP(8,this)"><span class="pn">H8</span>Year 2 Board Review <span class="tag-b">Board</span></button>
+      <button class="pb" onclick="SP(9,this)"><span class="pn">H9</span>Crisis III &mdash; Activist <span class="tag-c">Crisis</span></button>
+      <button class="pb" onclick="SP(10,this)"><span class="pn">H10</span>Final Restructure</button>
+      <button class="pb" onclick="SP(11,this)"><span class="pn">H11</span>Final Board Presentation <span class="tag-b">Board</span></button>
+      <div class="sb-sec">Facilitator Tools</div>
+      <button class="pb" onclick="OM('m-brief')"><span class="pn">&#128203;</span>Company Brief</button>
+      <button class="pb" onclick="OM('m-fac')"><span class="pn">&#127917;</span>Facilitation Guide</button>
+      <button class="pb" onclick="G('score')"><span class="pn">&#128202;</span>Open Scoring Engine</button>
+    </aside>
+    <main class="fm">
+      <h2 class="sh">Facilitator Control Deck</h2>
+      <p class="ss">Live enterprise vitals &middot; Phase management &middot; Team controls</p>
+      <hr class="rl">
+      <!-- VITALS -->
+      <div class="vg" id="VG">
+        <div class="vc warning" id="vc-ev"><div class="vl">Enterprise Value</div><div class="vv" id="vv-ev">&#8377;18.4 Cr</div><div class="vd down" id="vd-ev">&#9660; 2.3% MoM</div></div>
+        <div class="vc healthy" id="vc-fcf"><div class="vl">Free Cash Flow</div><div class="vv" id="vv-fcf">&#8377;142 L</div><div class="vd up" id="vd-fcf">&#9650; 22-month runway</div></div>
+        <div class="vc warning" id="vc-ms"><div class="vl">Market Share</div><div class="vv" id="vv-ms">23.4%</div><div class="vd down" id="vd-ms">&#9660; 1.1 pp QoQ</div></div>
+        <div class="vc warning" id="vc-eb"><div class="vl">EBITDA Margin</div><div class="vv" id="vv-eb">11.2%</div><div class="vd down" id="vd-eb">&#9660; From 14.6%</div></div>
+        <div class="vc warning" id="vc-mo"><div class="vl">Talent Health</div><div class="vv" id="vv-mo">61 / 100</div><div class="vd down" id="vd-mo">&#9660; Watch zone</div></div>
+        <div class="vc healthy" id="vc-ds"><div class="vl">DSCR</div><div class="vv" id="vv-ds">1.42&times;</div><div class="vd up" id="vd-ds">&#9650; Covenant: 1.20&times;</div></div>
+      </div>
+      <!-- TIMELINE GRAPHIC -->
+      <div class="tl-wrap">
+        <div class="tl-lbl">12-Hour Simulation Timeline &mdash; click any phase to navigate</div>
+        <div class="tl-track" id="TT">
+          <div class="th active" onclick="SP(0,null)"><div class="tn">H0</div><div class="tna">Orient</div><div class="ty">Y1Q1</div></div>
+          <div class="th" onclick="SP(1,null)"><div class="tn">H1</div><div class="tna">Baseline</div><div class="ty">Y1Q1</div></div>
+          <div class="th" onclick="SP(2,null)"><div class="tn">H2</div><div class="tna">Planning</div><div class="ty">Y1Q2</div></div>
+          <div class="th board-h" onclick="SP(3,null)"><div class="tn">H3</div><div class="tna">Board I</div><div class="ty">Y1Q4</div></div>
+          <div class="th crisis-h" onclick="SP(4,null)"><div class="tn">H4</div><div class="tna">Crisis I</div><div class="ty">Y2Q1</div></div>
+          <div class="th" onclick="SP(5,null)"><div class="tn">H5</div><div class="tna">Pivot</div><div class="ty">Y2Q2</div></div>
+          <div class="th crisis-h" onclick="SP(6,null)"><div class="tn">H6</div><div class="tna">Crisis II</div><div class="ty">Y2Q3</div></div>
+          <div class="th" onclick="SP(7,null)"><div class="tn">H7</div><div class="tna">Emergency</div><div class="ty">Y2Q4</div></div>
+          <div class="th board-h" onclick="SP(8,null)"><div class="tn">H8</div><div class="tna">Board II</div><div class="ty">Y2Q4</div></div>
+          <div class="th crisis-h" onclick="SP(9,null)"><div class="tn">H9</div><div class="tna">Crisis III</div><div class="ty">Y3Q1</div></div>
+          <div class="th" onclick="SP(10,null)"><div class="tn">H10</div><div class="tna">Restructure</div><div class="ty">Y3Q3</div></div>
+          <div class="th board-h" onclick="SP(11,null)"><div class="tn">H11</div><div class="tna">Final Board</div><div class="ty">Y3Q4</div></div>
+        </div>
+      </div>
+      <!-- PHASE DETAIL -->
+      <div class="pd-grid">
+        <div class="pd-card">
+          <div class="pd-lbl">Phase Context &amp; Team Activity</div>
+          <p id="pdCtx">Teams receive company dossiers, role cards, and opening financial statements. The CEO briefs the board on strategic intent. Each executive conducts a 15-minute solo deep-dive into their functional data.</p>
+          <ul class="del-list" id="pdDel">
+            <li>Role assumption statements &mdash; written, 200 words each</li>
+            <li>Three opening priority statements per role</li>
+            <li>CEO presents 90-day vision to the facilitator-board</li>
+            <li>CFO confirms opening cash runway (22 months)</li>
+          </ul>
+          <div class="fac-ctrl">
+            <button class="ctrl-btn" onclick="AP()">Advance Phase &#8594;</button>
+            <button class="ctrl-btn" onclick="aStress()">Apply Market Stress</button>
+            <button class="ctrl-btn" onclick="aRecov()">Apply Recovery</button>
+            <button class="ctrl-btn" onclick="G('crisis')">Inject Crisis</button>
+          </div>
+        </div>
+        <div class="pd-card">
+          <div class="pd-lbl">Macro-Economic Context</div>
+          <p id="pdMacro"><strong>High-Rate Environment.</strong> RBI benchmark at 6.8%. Corporate debt yields at 9.2&ndash;11.4% for mid-market issuers. EV/EBITDA multiples compressed to 6&ndash;8&times; from historical 10&ndash;12&times;. Inflation at 6.1% driving wage pressure across all functions.</p>
+        </div>
+      </div>
+      <!-- FULL TABLE -->
+      <h3 style="font-family:var(--font-d);font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:10px;">Full 12-Hour Operational Schedule</h3>
+      <div class="tw">
+        <table class="tt">
+          <thead><tr><th>Hour</th><th>Phase</th><th>Macro Context</th><th>Team Activity</th><th>Required Deliverable</th></tr></thead>
+          <tbody>
+            <tr><td><span class="hb">H0 Y1Q1</span></td><td class="phn">Orientation &amp; Role Assumption</td><td>Rates 6.8%; EV/EBITDA 6&ndash;8&times;; legacy revenue &minus;4.2%/qtr</td><td>Dossier distribution; solo role deep-dive; CEO vision to board</td><td>Role assumption statements; CEO 90-day vision memo</td></tr>
+            <tr><td><span class="hb">H1 Y1Q1</span></td><td class="phn">Baseline Analysis &amp; Strategy Sprint</td><td>Inflation 6.1%; 3 competitor products launched Q4; wage market hot</td><td>Cross-functional data share; friction matrix mapping; top 2 strategic bets</td><td>One-page Strategy Canvas; initial KPI targets committed</td></tr>
+            <tr><td><span class="hb">H2 Y1Q2</span></td><td class="phn">Functional Planning &amp; Budget Wars</td><td>Debt costs rising; supply chain lead times 14 wks; tech salaries +18%</td><td>Budget negotiation round; CapEx ROI modelling; CFO arbitrates</td><td>Consolidated budget; cross-functional trade-off log</td></tr>
+            <tr class="is-b"><td><span class="hb">H3 Y1Q4</span></td><td class="phn">Year 1 Board Review I</td><td>Q3 revenue miss &minus;6%; competitor +2.3 pp share; sentiment softening</td><td>Mid-year review; facilitator plays board; FCF and share defence test</td><td>Board presentation 15 min; written response to 3 board challenges</td></tr>
+            <tr class="is-c"><td><span class="hb">H4 Y2Q1</span></td><td class="phn">Crisis I &mdash; AI Competitor Launch</td><td>NovaTech Axiom-X at &#8377;18,400 &mdash; 28% below IH flagship; 42,000 pre-orders</td><td>Emergency CMO/CPO war room; response options modelled; CEO frames board comms</td><td>Crisis playbook; CPO roadmap options; CFO impact model</td></tr>
+            <tr><td><span class="hb">H5 Y2Q2</span></td><td class="phn">Strategic Pivot &amp; Realignment</td><td>Axiom-X took 3.8 pp share in 6 weeks; IH now at 19.6%</td><td>Pivot sessions by role; CPO roadmap acceleration; COO production redesign</td><td>Updated 18-month roadmap; cross-functional dependency map</td></tr>
+            <tr class="is-c"><td><span class="hb">H6 Y2Q3</span></td><td class="phn">Crisis II &mdash; Supplier Bankruptcy</td><td>Helios Components insolvent; air-freight +340%; 18 days safety stock left</td><td>COO leads emergency sourcing; CFO models cash impact; CEO manages investors</td><td>30-day continuity plan; alternative supplier shortlist; cash memo</td></tr>
+            <tr><td><span class="hb">H7 Y2Q4</span></td><td class="phn">Emergency Executive Session</td><td>DSCR at 1.18&times; &mdash; covenant breach; production halted 3 weeks</td><td>All-hands war room; forced trade-off prioritisation; hard decisions memo</td><td>Hard decisions memo; DSCR recovery plan</td></tr>
+            <tr class="is-b"><td><span class="hb">H8 Y2Q4</span></td><td class="phn">Year 2 Board Review II</td><td>EV &minus;18% from start; Board Confidence 48/100; activist interest reported</td><td>Formal board review; facilitator activates activist persona; defend or pivot</td><td>Shareholder letter; 3-scenario EV projection; CHRO workforce report</td></tr>
+            <tr class="is-c"><td><span class="hb">H9 Y3Q1</span></td><td class="phn">Crisis III &mdash; Activist Investor</td><td>Granite Capital 10.3% stake; demands 15% headcount cut + &#8377;80 Cr buyback</td><td>CEO &amp; CHRO lead response; CFO models buyback; board conflict simulation</td><td>Board response letter; CHRO consequence model; CEO media statement</td></tr>
+            <tr><td><span class="hb">H10 Y3Q3</span></td><td class="phn">Final Restructure &amp; Value Capture</td><td>Final execution window; all prior decisions compound in EV calculation</td><td>Full P&amp;L reconstruction; 3 outcome scenarios; board deck preparation</td><td>Final integrated P&amp;L; 3-scenario EV model; leadership legacy statement</td></tr>
+            <tr class="is-b"><td><span class="hb">H11 Y3Q4</span></td><td class="phn">Final Board Presentation &amp; Valuation</td><td>End-state; board assesses team against Valuation Formula</td><td>20-min presentation per team; facilitator scores across all 6 KPIs</td><td>Board deck 10 slides max; EV final score; debrief participation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ROLE DASHBOARDS -->
+<div id="screen-roles" class="screen">
+  <div class="layout-1col">
+    <div class="role-tabs">
+      <button class="rt active" onclick="SR('ceo',this)">&#128065; CEO</button>
+      <button class="rt" onclick="SR('cfo',this)">&#128176; CFO</button>
+      <button class="rt" onclick="SR('cmo',this)">&#128225; CMO</button>
+      <button class="rt" onclick="SR('coo',this)">&#9881; COO</button>
+      <button class="rt" onclick="SR('cpo',this)">&#128300; CPO</button>
+      <button class="rt" onclick="SR('chro',this)">&#129516; CHRO</button>
+    </div>
+
+    <!-- CEO -->
+    <div class="rp active" id="rp-ceo">
+      <div class="rh rh-ceo">
+        <div class="rh-l"><div class="rn">Chief Executive Officer</div><div class="rm">Protect enterprise value. Align the board. Lead through ambiguity.</div></div>
+        <div class="rh-k"><div class="rh-kl">Primary KPI &mdash; Enterprise Value</div><div class="rh-kv">&#8377;18.4 Cr</div><div class="rh-kn">&#9660; Target: &#8377;22 Cr by Year 3 Q4</div></div>
+      </div>
+      <div class="dg">
+        <div class="card"><div class="ch">Live Data Streams</div><div class="cb">
+          <div class="ds-item"><div><div class="dsn">EV / EBITDA Multiple</div><div class="dsd">Sector compressed from 10&ndash;12&times; to 6.8&times; amid rate cycle. CEO&rsquo;s narrative alignment can shift this &plusmn;0.8&times;. Every board review is a re-rating event.</div></div><div class="dsr"><div class="dsm warn">6.8&times;</div><div class="dss warn">Compressed</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Board Confidence Index</div><div class="dsd">Composite of 4 dimensions: strategy clarity, execution credibility, financial health, talent pipeline. Drops below 50 trigger activist investor entry conditions.</div></div><div class="dsr"><div class="dsm warn">64 / 100</div><div class="dss warn">Cautious</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Culture &amp; Engagement Score</div><div class="dsd">Quarterly internal index. Score below 55 triggers regrettable attrition cascade &mdash; est. 8&ndash;12% voluntary exits among high-performers within one quarter.</div></div><div class="dsr"><div class="dsm warn">61 / 100</div><div class="dss warn">Watch Zone</div></div></div>
+        </div></div>
+        <div class="card"><div class="ch">Strategic Levers</div><div class="cb">
+          <div class="lv-item"><div class="lvn">Capital Allocation Mandate</div><div class="lvd">CEO sets the strategic framing for capital deployment &mdash; defence vs. growth. Directly constrains CFO discretion and CMO spend envelope.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Defence</span><input type="range" class="lvs" min="0" max="100" value="50" oninput="UL(this,'l-ceo1')"><span style="font-size:.8rem;color:var(--steel)">Growth</span><span class="lvv" id="l-ceo1">50%</span></div><div class="lvc">Below 30% growth: CPO R&amp;D budget cut 22%. Above 70%: CFO cash buffer falls below 14 months.</div></div>
+          <div class="lv-item"><div class="lvn">Board Narrative Framing</div><div class="lvd">CEO&rsquo;s board framing affects the EV multiple applied at final scoring. Misaligned narrative vs. financials penalises Board Confidence &minus;12 points.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Turnaround</span><input type="range" class="lvs" min="0" max="100" value="60" oninput="UL(this,'l-ceo2')"><span style="font-size:.8rem;color:var(--steel)">Growth</span><span class="lvv" id="l-ceo2">60%</span></div><div class="lvc">Turnaround frame: 0.80&times; narrative modifier. Credible growth: 1.10&times;. Unearned claim: Board Confidence &minus;12 pts.</div></div>
+        </div></div>
+      </div>
+      <div class="card"><div class="ch">Cross-Functional Friction Map</div><div class="cb">
+        <div class="fr-grid">
+          <div class="fr-item"><div class="fr-roles">CHRO &harr; CFO</div><div class="fr-desc">Every 5% workforce reduction saves &#8377;8.4 Cr OpEx but triggers 18% regrettable attrition among engineers, costing &#8377;12.6 Cr in replacement and productivity loss within two quarters.</div><div class="fr-math">Net: &minus;&#8377;4.2 Cr within 6 months of layoff decision</div></div>
+          <div class="fr-item"><div class="fr-roles">CPO &harr; COO</div><div class="fr-desc">Custom AI feature set raises product margin by 7.2 pp but reduces manufacturing yield from 94% to 81%, inflating per-unit COGS by &#8377;3,200 and increasing warranty claims 34%.</div><div class="fr-math">Net margin impact: &minus;2.4 pp on blended EBITDA</div></div>
+          <div class="fr-item"><div class="fr-roles">CMO &harr; CFO</div><div class="fr-desc">Discount programmes of 12&ndash;15% defend market share short-term but compress gross margin from 38% to 29%, burning &#8377;22 Cr in cash reserves over two quarters and triggering DSCR covenant risk.</div><div class="fr-math">Gross margin delta: &minus;9 pp &middot; Cash burn: &#8377;22 Cr / 2 qtrs</div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- CFO -->
+    <div class="rp" id="rp-cfo">
+      <div class="rh rh-cfo"><div class="rh-l"><div class="rn">Chief Financial Officer</div><div class="rm">Protect cash. Service debt. Ensure every rupee has a return.</div></div><div class="rh-k"><div class="rh-kl">Primary KPI &mdash; Free Cash Flow</div><div class="rh-kv">&#8377;142 L</div><div class="rh-kn">&#9650; Buffer: 22 months runway</div></div></div>
+      <div class="dg">
+        <div class="card"><div class="ch">Live Data Streams</div><div class="cb">
+          <div class="ds-item"><div><div class="dsn">Debt-to-Equity Ratio</div><div class="dsd">Current debt &#8377;380 Cr against equity &#8377;640 Cr at 10.8% p.a. Lender covenant caps additional D/E at 0.72&times;. Rate environment makes new issuance expensive.</div></div><div class="dsr"><div class="dsm warn">0.59&times;</div><div class="dss warn">Covenant: 0.72&times;</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Debt Service Coverage Ratio</div><div class="dsd">EBITDA &divide; Total Debt Service. Lender covenant: minimum 1.20&times;. Currently 1.42&times;. One bad quarter reduces this to 1.12&times; &mdash; triggering accelerated repayment clause.</div></div><div class="dsr"><div class="dsm good">1.42&times;</div><div class="dss good">Above Covenant</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Cash Runway &amp; Burn Rate</div><div class="dsd">&#8377;310 Cr cash + equivalents. Current burn &#8377;14.1 Cr/month. Crisis scenarios spike burn to &#8377;22&ndash;28 Cr/month. CapEx commitments locked for 8 months.</div></div><div class="dsr"><div class="dsm good">22 mo.</div><div class="dss good">Adequate</div></div></div>
+        </div></div>
+        <div class="card"><div class="ch">Strategic Levers</div><div class="cb">
+          <div class="lv-item"><div class="lvn">CapEx Approval Gate</div><div class="lvd">CFO controls capital expenditure approvals. Restriction preserves cash but blocks COO capacity expansion and CPO R&amp;D platform build.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Restrict</span><input type="range" class="lvs" min="0" max="100" value="65" oninput="UL(this,'l-cfo1')"><span style="font-size:.8rem;color:var(--steel)">Approve</span><span class="lvv" id="l-cfo1">65%</span></div><div class="lvc">Below 40%: COO utilisation falls to 68%; CPO misses two sprints. Above 80%: DSCR risk rises above trigger threshold.</div></div>
+          <div class="lv-item"><div class="lvn">Discretionary OpEx Control</div><div class="lvd">CFO can flag discretionary spend &mdash; hitting CHRO training, CMO campaigns, and CPO contractors. Savings are immediate; damage is delayed and compounding.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Cut Hard</span><input type="range" class="lvs" min="0" max="100" value="45" oninput="UL(this,'l-cfo2')"><span style="font-size:.8rem;color:var(--steel)">No Cuts</span><span class="lvv" id="l-cfo2">45%</span></div><div class="lvc">Cutting to 20% saves &#8377;18 Cr but drops Culture Score 11 pts and CMO brand equity 8 pts within 90 days.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- CMO -->
+    <div class="rp" id="rp-cmo">
+      <div class="rh rh-cmo"><div class="rh-l"><div class="rn">Chief Marketing Officer</div><div class="rm">Own the market. Defend share. Convert attention into revenue.</div></div><div class="rh-k"><div class="rh-kl">Primary KPI &mdash; Market Share</div><div class="rh-kv">23.4%</div><div class="rh-kn">&#9660; Floor: 20%. Below triggers board review.</div></div></div>
+      <div class="dg">
+        <div class="card"><div class="ch">Live Data Streams</div><div class="cb">
+          <div class="ds-item"><div><div class="dsn">Customer Acquisition Cost</div><div class="dsd">CAC has risen 34% in 18 months. Current CAC &#8377;42,800 against LTV &#8377;1.84 L gives LTV/CAC of 4.3&times;. Enterprise sales cycle now averages 18% longer than last year.</div></div><div class="dsr"><div class="dsm warn">&#8377;42,800</div><div class="dss warn">+34% YoY</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Customer Lifetime Value</div><div class="dsd">LTV under pressure from competitor pricing. If competitor captures enterprise tier, IH LTV drops to &#8377;1.2 L &mdash; collapsing LTV/CAC to 2.8&times; and destroying unit economics.</div></div><div class="dsr"><div class="dsm">&#8377;1.84 L</div><div class="dss">LTV/CAC: 4.3&times;</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Brand Erosion Index</div><div class="dsd">Monthly sentiment across 14,000 enterprise buyer touchpoints. Below 52 triggers 6-month pipeline deterioration. Recovering from a product recall scare 12 months ago.</div></div><div class="dsr"><div class="dsm warn">58 / 100</div><div class="dss warn">Fragile</div></div></div>
+        </div></div>
+        <div class="card"><div class="ch">Strategic Levers</div><div class="cb">
+          <div class="lv-item"><div class="lvn">Price Discount Programme</div><div class="lvd">CMO can authorise volume and loyalty discounts up to 15%. Defends market share but destroys gross margin &mdash; directly triggering CFO&rsquo;s DSCR alarm.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">0%</span><input type="range" class="lvs" min="0" max="15" value="0" oninput="UL(this,'l-cmo1','%')"><span style="font-size:.8rem;color:var(--steel)">15%</span><span class="lvv" id="l-cmo1">0%</span></div><div class="lvc">Each 3% discount = &minus;0.9 pp gross margin. At 12%: EBITDA below 9%. At 15%: DSCR falls to 1.16&times;.</div></div>
+          <div class="lv-item"><div class="lvn">Brand Investment Intensity</div><div class="lvd">Controls strategic brand spend &mdash; PR, events, enterprise sales activation. High spend builds pipeline but competes with CPO for discretionary budget.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Minimal</span><input type="range" class="lvs" min="0" max="100" value="55" oninput="UL(this,'l-cmo2')"><span style="font-size:.8rem;color:var(--steel)">Maximum</span><span class="lvv" id="l-cmo2">55%</span></div><div class="lvc">Above 75%: CFO cuts CPO contractor budget 30%. Below 25%: Brand Index falls 9 pts/quarter.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- COO -->
+    <div class="rp" id="rp-coo">
+      <div class="rh rh-coo"><div class="rh-l"><div class="rn">Chief Operations Officer</div><div class="rm">Run the machine. Never stop the line. Every idle minute costs margin.</div></div><div class="rh-k"><div class="rh-kl">Primary KPI &mdash; Capacity Utilisation</div><div class="rh-kv">87%</div><div class="rh-kn">&#9650; Optimal band: 82&ndash;92%</div></div></div>
+      <div class="dg">
+        <div class="card"><div class="ch">Live Data Streams</div><div class="cb">
+          <div class="ds-item"><div><div class="dsn">Days Inventory Outstanding</div><div class="dsd">DIO at 68 days &mdash; 14 days above industry benchmark of 54. Excess inventory locks &#8377;48 Cr in working capital. Supplier lead time volatility makes lean inventory dangerous.</div></div><div class="dsr"><div class="dsm bad">68 days</div><div class="dss bad">+14 vs. Benchmark</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Supplier SLA Compliance Rate</div><div class="dsd">Tier-1 compliance at 78% (target: 95%). Every 1 pp drop below 80% adds 2.4 days to production cycle time and &#8377;3.2 L in expediting costs.</div></div><div class="dsr"><div class="dsm warn">78%</div><div class="dss warn">Below Target</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Logistics Cost as % Revenue</div><div class="dsd">Logistics inflation +22% YoY pushed freight to 8.4% of revenue vs. 6.1% benchmark. Near-shoring reduces exposure but adds &#8377;12 Cr/annum in fixed cost.</div></div><div class="dsr"><div class="dsm bad">8.4%</div><div class="dss bad">+2.3 pp vs. Bench</div></div></div>
+        </div></div>
+        <div class="card"><div class="ch">Strategic Levers</div><div class="cb">
+          <div class="lv-item"><div class="lvn">Supply Chain Configuration</div><div class="lvd">COO chooses between offshore (cheap, vulnerable) and near-shore (resilient, expensive). Crisis II supplier event exposes offshore-heavy configurations catastrophically.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Offshore</span><input type="range" class="lvs" min="0" max="100" value="30" oninput="UL(this,'l-coo1')"><span style="font-size:.8rem;color:var(--steel)">Near-Shore</span><span class="lvv" id="l-coo1">30%</span></div><div class="lvc">At 30%: Crisis II stops production 3 weeks (&#8377;84 Cr loss). At 70%: fixed cost +&#8377;12 Cr but disruption only 4 days.</div></div>
+          <div class="lv-item"><div class="lvn">Inventory Buffer Policy</div><div class="lvd">COO sets safety stock levels. High buffer protects against supply shocks but locks working capital &mdash; reducing CFO&rsquo;s available cash position directly.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Lean</span><input type="range" class="lvs" min="0" max="100" value="40" oninput="UL(this,'l-coo2')"><span style="font-size:.8rem;color:var(--steel)">Heavy</span><span class="lvv" id="l-coo2">40%</span></div><div class="lvc">Heavy buffer locks &#8377;72 Cr cash (DIO 84 days). Lean buffer: Crisis II halts production 6 weeks if supplier fails.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- CPO -->
+    <div class="rp" id="rp-cpo">
+      <div class="rh rh-cpo"><div class="rh-l"><div class="rn">Chief Product Officer</div><div class="rm">Build what the market needs before it knows it needs it.</div></div><div class="rh-k"><div class="rh-kl">Primary KPI &mdash; R&amp;D Release Velocity</div><div class="rh-kv">2.1&times;</div><div class="rh-kn">&#9660; Competitor at 3.8&times; velocity</div></div></div>
+      <div class="dg">
+        <div class="card"><div class="ch">Live Data Streams</div><div class="cb">
+          <div class="ds-item"><div><div class="dsn">Tech Debt Ratio</div><div class="dsd">Legacy codebase carries 42% tech debt &mdash; meaning 42 cents of every engineering rupee services existing debt rather than shipping new features. Industry danger threshold: 50%.</div></div><div class="dsr"><div class="dsm warn">42%</div><div class="dss warn">Approaching Danger</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Product Failure / Recall Rate</div><div class="dsd">Field failure rate at 2.8% &mdash; above acceptable 1.5%. Each 1 pp above threshold costs &#8377;4.8 Cr in warranty replacement plus brand damage (&minus;6 pts Brand Erosion Index).</div></div><div class="dsr"><div class="dsm bad">2.8%</div><div class="dss bad">+1.3 pp Over Threshold</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Patent Runway</div><div class="dsd">Core IP covers 4.2 years. Competitor filed 18 adjacent patents in 6 months. CPO must file 3+ defensive patents per quarter or face infringement exposure.</div></div><div class="dsr"><div class="dsm warn">4.2 yrs</div><div class="dss warn">Shrinking Moat</div></div></div>
+        </div></div>
+        <div class="card"><div class="ch">Strategic Levers</div><div class="cb">
+          <div class="lv-item"><div class="lvn">R&amp;D Investment Allocation</div><div class="lvd">CPO chooses between paying down tech debt (safe, slow) vs. shipping new AI-integrated features (risky, fast). COO absorbs the manufacturing complexity penalty.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Debt Paydown</span><input type="range" class="lvs" min="0" max="100" value="40" oninput="UL(this,'l-cpo1')"><span style="font-size:.8rem;color:var(--steel)">New Features</span><span class="lvv" id="l-cpo1">40%</span></div><div class="lvc">Above 70% new features: COO yield rate drops 13 pp. Below 30%: tech debt rises to 52% (danger zone) within 2 quarters.</div></div>
+          <div class="lv-item"><div class="lvn">Build vs. Partner Decision</div><div class="lvd">Build AI in-house or partner with a platform vendor. Partnership is 60% faster but destroys IP exclusivity and creates long-term dependency risk.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Full Partner</span><input type="range" class="lvs" min="0" max="100" value="50" oninput="UL(this,'l-cpo2')"><span style="font-size:.8rem;color:var(--steel)">Full Build</span><span class="lvv" id="l-cpo2">50%</span></div><div class="lvc">Full partner: +60% speed, &minus;40% patent runway. Full build: 18-month delay but 100% IP ownership and 2.1&times; future margin potential.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- CHRO -->
+    <div class="rp" id="rp-chro">
+      <div class="rh rh-chro"><div class="rh-l"><div class="rn">Chief Human Resources Officer</div><div class="rm">The workforce is the machine. Protect the engine.</div></div><div class="rh-k"><div class="rh-kl">Primary KPI &mdash; Regrettable Turnover</div><div class="rh-kv">14.2%</div><div class="rh-kn">&#9660; Target ceiling: 8%</div></div></div>
+      <div class="dg">
+        <div class="card"><div class="ch">Live Data Streams</div><div class="cb">
+          <div class="ds-item"><div><div class="dsn">Workforce Productivity Index</div><div class="dsd">At 72/100 &mdash; dragged down by quiet quitting in engineering (est. 18% of department). Absenteeism up 3.2 days/year vs. prior period.</div></div><div class="dsr"><div class="dsm warn">72 / 100</div><div class="dss warn">Sub-Optimal</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Labor Cost-to-Revenue Ratio</div><div class="dsd">At 31.4% of revenue vs. 26.8% industry benchmark. Wage inflation 8.2% p.a. Replacement cost per senior engineer: &#8377;18.6 L. Each regrettable exit costs 3.4 months of productivity.</div></div><div class="dsr"><div class="dsm bad">31.4%</div><div class="dss bad">+4.6 pp vs. Bench</div></div></div>
+          <div class="ds-item"><div><div class="dsn">Upskilling Velocity</div><div class="dsd">Measures how fast the workforce closes capability gaps vs. required skill profile. At 0.6&times; needed velocity &mdash; 40% too slow to support CPO&rsquo;s roadmap.</div></div><div class="dsr"><div class="dsm bad">0.6&times; req.</div><div class="dss bad">Critical Gap</div></div></div>
+        </div></div>
+        <div class="card"><div class="ch">Strategic Levers</div><div class="cb">
+          <div class="lv-item"><div class="lvn">Headcount Reduction Authority</div><div class="lvd">CHRO can initiate or resist workforce reduction. Savings are immediate. Damage is delayed &mdash; and worse than the savings in most scenarios due to regrettable loss composition.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">0%</span><input type="range" class="lvs" min="0" max="20" value="0" oninput="UL(this,'l-chro1','%')"><span style="font-size:.8rem;color:var(--steel)">20%</span><span class="lvv" id="l-chro1">0%</span></div><div class="lvc">Each 5% cut: &#8377;8.4 Cr saving BUT 18% regrettable attrition &rarr; &#8377;12.6 Cr replacement + COO efficiency &minus;8% + CPO velocity &minus;14% within 2 quarters.</div></div>
+          <div class="lv-item"><div class="lvn">Upskilling Investment</div><div class="lvd">Controls L&amp;D and capability-building spend. Direct input into CPO execution speed and COO yield rate improvement. CFO will contest this in budget wars.</div><div class="lvr"><span style="font-size:.8rem;color:var(--steel)">Minimal</span><input type="range" class="lvs" min="0" max="100" value="35" oninput="UL(this,'l-chro2')"><span style="font-size:.8rem;color:var(--steel)">Maximum</span><span class="lvv" id="l-chro2">35%</span></div><div class="lvc">At 80%: CPO R&amp;D velocity +0.4&times; in 6 months; COO yield +4 pp. At 20%: upskilling velocity falls to 0.4&times;, compounding CPO delivery risk.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CRISIS INJECTS -->
+<div id="screen-crisis" class="screen">
+  <div class="layout-1col">
+    <div class="ci"><p class="ey">Facilitator &mdash; Crisis Event Console</p><h2>Crisis Injects</h2><p>Deploy when teams have settled into consensus. Force hard choices. Accept no abstract answers.</p></div>
+    <div class="cc-grid">
+
+      <!-- Crisis I -->
+      <div class="cc" id="cc1">
+        <div class="cc-top"><div class="cc-il">Inject 01 &middot; H4 &middot; Year 2, Q1</div><div class="cc-n">NovaTech Axiom-X Launch</div><div class="cc-af"><span class="ab">CMO</span><span class="ab">CPO</span><span class="ab">CEO</span><span class="ab">CFO</span></div></div>
+        <div class="cc-body">
+          <p class="cc-sc">NovaTech announces Axiom-X: a cloud-native, AI-integrated hardware platform at &#8377;18,400 &mdash; 28% below Iron Horizon&rsquo;s flagship SKU. Pre-orders hit 42,000 units in 72 hours. Three of IH&rsquo;s top enterprise accounts request an urgent pricing review. An independent analyst issues an Underweight downgrade.</p>
+          <ul class="cc-im">
+            <li>IH market share projected to fall 3.8&ndash;5.2 pp over two quarters without intervention</li>
+            <li>CMO&rsquo;s LTV/CAC collapses to 2.8&times; if enterprise tier defects (&minus;35% LTV)</li>
+            <li>CPO&rsquo;s existing roadmap is now 8&ndash;10 months behind competitive parity</li>
+            <li>CEO faces board emergency call within 48 hours (simulated: 20 minutes)</li>
+            <li>CFO: investor signals suggest 12% share price decline; DSCR pressure if CMO discounts deployed</li>
+          </ul>
+          <div class="cc-math"><div class="cc-mt">Quantified Impact Model</div>
+            <div class="cc-mi">Market share loss (no response): &minus;3.8 pp/qtr &rarr; EV impact: &minus;&#8377;2.1 Cr at 6.8&times; multiple</div>
+            <div class="cc-mi">CMO price-match: &minus;9 pp gross margin &rarr; DSCR falls 0.18&times; (to 1.24&times; buffer)</div>
+            <div class="cc-mi">CPO accelerated roadmap: +&#8377;22 Cr R&amp;D &rarr; FCF drops to &#8377;80 L buffer (22&rarr;8 months)</div>
+            <div class="cc-mi">Do-nothing penalty: Board Confidence &minus;18 pts; second analyst downgrade within 1 quarter</div>
+          </div>
+          <div class="cc-dl">Team Decision Options</div>
+          <div class="do" onclick="PD(this)"><span class="do-t">A) Price-match Axiom-X within 60 days</span><span class="do-c">&minus;9 pp margin &middot; DSCR 1.24&times; &middot; Short-term share held</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">B) Accelerate CPO roadmap; premium positioning</span><span class="do-c">+&#8377;22 Cr spend &middot; &minus;8 months FCF runway &middot; 12-month lag</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">C) Segment retreat &mdash; exit price-sensitive tier</span><span class="do-c">&minus;4 pp share floor &middot; Higher margin &middot; Brand narrative risk</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">D) OEM partnership to fast-track AI integration</span><span class="do-c">&minus;40% patent runway &middot; 6-month time-to-market gain</span></div>
+          <button class="ib" id="ib1" onclick="INJ(1)">&#9889; Inject Crisis I into Simulation</button>
+        </div>
+      </div>
+
+      <!-- Crisis II -->
+      <div class="cc" id="cc2">
+        <div class="cc-top"><div class="cc-il">Inject 02 &middot; H6 &middot; Year 2, Q2&ndash;3</div><div class="cc-n">Helios Components Insolvency</div><div class="cc-af"><span class="ab">COO</span><span class="ab">CFO</span><span class="ab">CEO</span><span class="ab">CMO</span></div></div>
+        <div class="cc-body">
+          <p class="cc-sc">Helios Components Ltd &mdash; Iron Horizon&rsquo;s sole Tier-1 supplier for precision actuators (used in 84% of all SKUs) &mdash; files for insolvency. Geopolitical disruption has simultaneously spiked air-freight alternatives 340%. IH has 18 days of safety stock. The nearest qualified alternative supplier requires 11 weeks to qualify.</p>
+          <ul class="cc-im">
+            <li>Production halts within 18 days if no alternative source secured</li>
+            <li>Revenue loss: &#8377;28 Cr per week of production stoppage</li>
+            <li>COO capacity utilisation collapses from 87% to 0% during halt</li>
+            <li>CFO: DSCR falls to 1.18&times; after 3-week stoppage &mdash; covenant breach territory</li>
+            <li>CMO: Enterprise SLA breaches trigger penalty clauses worth &#8377;14 Cr</li>
+          </ul>
+          <div class="cc-math"><div class="cc-mt">Quantified Impact Model</div>
+            <div class="cc-mi">3-week halt: Revenue loss &#8377;84 Cr &middot; DSCR &rarr; 1.18&times; (Breach: &lt;1.20&times;)</div>
+            <div class="cc-mi">Air-freight alternative: +340% premium adds &#8377;18 Cr COGS/month &rarr; EBITDA &minus;6.2 pp</div>
+            <div class="cc-mi">Near-shore at 70%+: only 4-day disruption &middot; &#8377;3.2 Cr loss (vs. &#8377;84 Cr)</div>
+            <div class="cc-mi">Heavy buffer (80%+): 12 additional days of safety stock to qualify alternative</div>
+          </div>
+          <div class="cc-dl">Team Decision Options</div>
+          <div class="do" onclick="PD(this)"><span class="do-t">A) Emergency air-freight at 340% premium</span><span class="do-c">Production continues &middot; &minus;&#8377;18 Cr/mo COGS &middot; EBITDA &minus;6.2 pp</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">B) Emergency single-source from unqualified supplier</span><span class="do-c">28% failure rate risk &middot; &#8377;4.8 Cr warranty &middot; 6-week ramp</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">C) Halt production; liquidate inventory; preserve cash</span><span class="do-c">Revenue pause &middot; DSCR 1.18&times; &middot; SLA breach &#8377;14 Cr</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">D) Partial continuation (non-actuator SKUs only)</span><span class="do-c">&minus;64% revenue &middot; Preserves cash &middot; Buys 11 weeks</span></div>
+          <button class="ib" id="ib2" onclick="INJ(2)">&#9889; Inject Crisis II into Simulation</button>
+        </div>
+      </div>
+
+      <!-- Crisis III -->
+      <div class="cc" id="cc3">
+        <div class="cc-top"><div class="cc-il">Inject 03 &middot; H9 &middot; Year 3, Q1&ndash;2</div><div class="cc-n">Granite Capital Activist Campaign</div><div class="cc-af"><span class="ab">CEO</span><span class="ab">CHRO</span><span class="ab">CFO</span><span class="ab">Board</span></div></div>
+        <div class="cc-body">
+          <p class="cc-sc">Granite Capital Management discloses a 10.3% stake. They publish an open letter to the Board citing &ldquo;chronic underperformance, bloated cost structure, and a management team lacking the courage to make necessary structural changes.&rdquo; Formal demands: 15% headcount reduction within 90 days, &#8377;80 Cr share buyback, and replacement of the CEO.</p>
+          <ul class="cc-im">
+            <li>CHRO: 15% cut eliminates 480 roles &mdash; including est. 120 engineering FTEs</li>
+            <li>CHRO/CFO conflict: &#8377;40 Cr savings vs. &#8377;63 Cr in lost R&amp;D and attrition costs</li>
+            <li>CFO: &#8377;80 Cr buyback depletes cash from &#8377;310 Cr to &#8377;230 Cr &mdash; DSCR at 1.21&times;</li>
+            <li>CEO: Board must vote on Granite&rsquo;s demand within 21 days (simulated: 30 minutes)</li>
+            <li>CMO: Restructuring announcement leaks; Brand Erosion Index drops 14 pts in 48 hours</li>
+          </ul>
+          <div class="cc-math"><div class="cc-mt">Quantified Impact Model</div>
+            <div class="cc-mi">Full compliance: OpEx &minus;&#8377;40 Cr &middot; CPO velocity &minus;14% &middot; COO efficiency &minus;8% &middot; Net: EV &minus;&#8377;1.4 Cr</div>
+            <div class="cc-mi">Buyback: &minus;&#8377;80 Cr cash &middot; EPS +12% optics &middot; DSCR &rarr; 1.21&times; (1 pt buffer only)</div>
+            <div class="cc-mi">CEO fight-back: Board confidence test &middot; Survive with 60%+ board vote &middot; Buys 2 quarters</div>
+            <div class="cc-mi">Negotiated middle: 7% headcount + &#8377;40 Cr buyback &middot; EV &minus;&#8377;0.8 Cr &middot; Granite re-engages 90 days</div>
+          </div>
+          <div class="cc-dl">Team Decision Options</div>
+          <div class="do" onclick="PD(this)"><span class="do-t">A) Full compliance with Granite&rsquo;s demands</span><span class="do-c">Short-term EPS pop &middot; Long-term EV erosion &middot; CEO stays</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">B) CEO publicly rejects demands; calls board vote</span><span class="do-c">High risk &middot; May lose board &middot; 60/40 survive odds</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">C) Negotiated compromise (7% cut + &#8377;40 Cr buyback)</span><span class="do-c">Partial appeasement &middot; Granite re-engages 90 days</span></div>
+          <div class="do" onclick="PD(this)"><span class="do-t">D) Propose strategic alternatives (sale, PE buyout)</span><span class="do-c">Triggers M&amp;A process &middot; CEO likely exits &middot; EV event</span></div>
+          <button class="ib" id="ib3" onclick="INJ(3)">&#9889; Inject Crisis III into Simulation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOARD REVIEW -->
+<div id="screen-board" class="screen">
+  <div class="layout-1col">
+    <div class="bh">
+      <div><div class="bt">Board of Directors</div><div class="bs">Iron Horizon &mdash; Executive Review Session</div></div>
+      <div style="font-style:italic;color:rgba(255,255,255,.78);font-size:.9rem;line-height:1.6;max-width:340px;">The board does not forgive ambiguity. Show them evidence, not intent.</div>
+      <div class="bbadge" id="bbadge">Session I &mdash; Year 1 Review</div>
+    </div>
+    <div class="stabs">
+      <button class="ctrl-btn" onclick="SBS(1)">Session I &mdash; Year 1</button>
+      <button class="ctrl-btn" onclick="SBS(2)">Session II &mdash; Year 2</button>
+      <button class="ctrl-btn" onclick="SBS(3)">Session III &mdash; Final Assessment</button>
+    </div>
+    <div class="bg">
+      <div class="card"><div class="ch">Board Member Challenge Questions</div><ul class="bqs" id="bqs">
+        <li>Your EBITDA margin compressed 3.4 percentage points in Year 1. Name the single decision your team made that caused the most damage, and why you will not repeat it.</li>
+        <li>CMO, your market share is down 1.1 points. CFO, you denied the discount programme. One of you is wrong. Settle it here, in front of the board.</li>
+        <li>CFO, your DSCR sits at 1.42&times;. If one more shock hits this year, you are in covenant breach. What is your contingency &mdash; and why is it not on the table already?</li>
+        <li>CHRO, regrettable turnover is at 14.2%. Replacement cost per senior engineer: &#8377;18.6 lakhs. What is the ROI of the upskilling budget you are asking us to approve?</li>
+        <li>CEO, the board has lost 18% confidence in your strategy. Give us one number that tells us whether you are winning. Defend it in 90 seconds.</li>
+      </ul></div>
+      <div class="card"><div class="ch">Facilitator Pressure Tactics</div><ul class="bqs">
+        <li>Interrupt the CEO mid-presentation: &ldquo;You said last quarter you would defend market share. You did not. Why should this quarter be different?&rdquo;</li>
+        <li>Ask the CFO directly: &ldquo;What is your personal recommendation &mdash; not the team&rsquo;s. Should we cut 10% of headcount or not?&rdquo; Force individual accountability.</li>
+        <li>To CPO: &ldquo;Your competitor ships a new feature every 6 weeks. You are at 14-week cycles. When does that gap close &mdash; exactly?&rdquo;</li>
+        <li>To CMO: &ldquo;You lost a &#8377;12 Cr enterprise account last quarter. What did you personally do wrong in that relationship?&rdquo;</li>
+        <li>Call out consensus: &ldquo;You have clearly agreed on this before coming in. Who in this room actually disagrees &mdash; privately &mdash; with this strategy?&rdquo;</li>
+      </ul></div>
+    </div>
+    <div class="ac">
+      <div class="ach"><div class="ai">&#9876;</div><div><div class="an">Granite Capital Management</div><div class="ast">10.3% Stakeholder &middot; Activist Position &middot; Deployed at H9 &middot; Facilitator plays this role</div></div></div>
+      <div class="ab-body">
+        <p>You represent institutional investors who are out of patience. You have done the mathematics. This management team has destroyed &#8377;3.4 Crore in enterprise value over three years. Your fiduciary duty is clear. You are not here to be polite.</p>
+        <ul class="ad">
+          <li>We demand 15% headcount reduction within 90 days. OpEx is 31.4% of revenue when the benchmark is 26.8%. That gap represents &#8377;112 Crore in annual waste. Cut it.</li>
+          <li>We demand a &#8377;80 Crore share buyback. Management claims confidence in the business. A buyback proves it. If you will not buy your own stock, why should we hold it?</li>
+          <li>We demand the CEO&rsquo;s resignation and replacement by a restructuring specialist. Vision without execution is biography.</li>
+          <li>We are prepared to escalate to a proxy fight if the board does not act within 21 days. We have the votes of two other 5%+ holders who share our view.</li>
+        </ul>
+        <div class="fnote"><strong>Facilitator note:</strong> After Granite&rsquo;s opening statement, give the team 8 minutes to confer privately, then require the CEO to respond on the record. If the CEO is evasive, escalate: &ldquo;I am going to ask the board to vote on my demands right now. CEO, do you support or oppose that vote?&rdquo;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VALUATION ENGINE -->
+<div id="screen-score" class="screen">
+  <div class="layout-1col">
+    <h2 class="sh">Valuation Engine</h2>
+    <p class="ss">Architecture, scoring mathematics, and cascade link model</p>
+    <hr class="rl">
+
+    <div class="f-card"><div class="f-hdr">Master Enterprise Valuation Formula</div><div class="f-body">
+      <div class="fml">EV  =  (EBITDA &times; Sector_Multiple &times; Narrative_Modifier)
+     +  (Market_Share_Velocity &times; Revenue_Base &times; 0.4)
+     &minus;  (Morale_Penalty &times; 0.18)
+
+Sector_Multiple      =  base 6.8&times;  [range: 5.2&times; &rarr; 9.4&times; based on decisions]
+Narrative_Modifier   =  0.80 (unearned turnaround)  &rarr;  1.10 (credible growth)
+Market_Share_Velocity=  &Delta; share pp &times; 4.2  [negative if declining]
+Morale_Penalty       =  max(0,  (70 &minus; CHRO_Morale)  &times; &#8377;1.2 Cr)
+Revenue_Base         =  &#8377;2,400 Cr opening  [grows / shrinks per decisions]</div>
+      <div class="lg">
+        <div class="li"><div class="lv">EBITDA</div><div class="ld">Earnings before interest, tax, depreciation, amortisation. CFO&rsquo;s primary output metric. Opening: &#8377;268.8 Cr (11.2% margin).</div></div>
+        <div class="li"><div class="lv">Sector_Multiple</div><div class="ld">EV/EBITDA multiple. Base 6.8&times;. Rises with CPO innovation + CMO brand + CEO narrative. Falls with crisis damage.</div></div>
+        <div class="li"><div class="lv">Narrative_Modifier</div><div class="ld">CEO&rsquo;s board narrative alignment. 0.80 for turnaround frame. 1.10 if strategy + financials align across all 3 board reviews.</div></div>
+        <div class="li"><div class="lv">Market_Share_Velocity</div><div class="ld">Rate of share change &times; revenue multiplier. +1 pp share adds &#8377;10.1 Cr to EV. &minus;1 pp removes &#8377;10.1 Cr. Floor: 15%.</div></div>
+        <div class="li"><div class="lv">Morale_Penalty</div><div class="ld">Applied when Talent Health &lt; 70. Each 10-point drop = &#8377;1.2 Cr EV reduction via compounding production + R&amp;D degradation.</div></div>
+        <div class="li"><div class="lv">Revenue_Base</div><div class="ld">Opening &#8377;2,400 Cr. Grows with CPO + CMO wins; declines with market share loss and crisis events. Floor: &#8377;1,800 Cr.</div></div>
+      </div>
+    </div></div>
+
+    <div class="f-card"><div class="f-hdr">Cascade Link: CHRO Morale &rarr; COO Production &rarr; CPO Velocity &rarr; EBITDA &rarr; EV</div><div class="f-body">
+      <div class="casc-chain">
+        <div class="cn"><div class="cnl">CHRO Talent Health</div><div class="cnv">61 / 100</div></div>
+        <div class="ca">&rarr;</div>
+        <div class="cn bad"><div class="cnl">COO Efficiency Loss</div><div class="cnv">&minus;5.76%</div></div>
+        <div class="ca">&rarr;</div>
+        <div class="cn bad"><div class="cnl">Throughput Reduction</div><div class="cnv">&minus;&#8377;138 Cr</div></div>
+        <div class="ca">&rarr;</div>
+        <div class="cn bad"><div class="cnl">CPO Velocity Penalty</div><div class="cnv">&minus;0.7&times; speed</div></div>
+        <div class="ca">&rarr;</div>
+        <div class="cn bad"><div class="cnl">EBITDA Compression</div><div class="cnv">&minus;2.1 pp</div></div>
+        <div class="ca">&rarr;</div>
+        <div class="cn bad"><div class="cnl">EV Impact</div><div class="cnv">&minus;&#8377;3.4 Cr</div></div>
+      </div>
+      <div class="casc-note">At current Morale = 61 (below 70 threshold): COO efficiency degrades by (70&minus;61)/10 &times; 6.4% = 5.76%. This raises COGS by &#8377;3,200/unit and compresses EBITDA by 2.1 pp. Simultaneously, engineering attrition (14.2% regrettable) slows CPO sprint velocity from 2.1&times; to ~1.4&times;, delaying competitive response by 2 quarters. Combined EV destruction at current trajectory: &#8377;3.4 Cr over 18 months &mdash; without any further crisis events.</div>
+    </div></div>
+
+    <div class="sc-grid">
+      <div class="sc-card"><div class="sc-top" style="border-top:3px solid var(--crimson)"><div class="sc-rn">CEO</div></div>
+        <div class="sc-m"><span class="sc-mn">Enterprise Value</span><span class="sc-mv warn">&#8377;18.4 Cr</span></div>
+        <div class="sc-m"><span class="sc-mn">Board Confidence</span><span class="sc-mv warn">64 / 100</span></div>
+        <div class="sc-m"><span class="sc-mn">Narrative Modifier</span><span class="sc-mv">0.92&times;</span></div>
+        <div class="sc-bw"><div class="sc-b warn" style="width:64%"></div></div>
+      </div>
+      <div class="sc-card"><div class="sc-top" style="border-top:3px solid var(--green)"><div class="sc-rn">CFO</div></div>
+        <div class="sc-m"><span class="sc-mn">Free Cash Flow</span><span class="sc-mv good">&#8377;142 L</span></div>
+        <div class="sc-m"><span class="sc-mn">DSCR</span><span class="sc-mv good">1.42&times;</span></div>
+        <div class="sc-m"><span class="sc-mn">CapEx ROI</span><span class="sc-mv">1.8&times;</span></div>
+        <div class="sc-bw"><div class="sc-b" style="width:74%"></div></div>
+      </div>
+      <div class="sc-card"><div class="sc-top" style="border-top:3px solid #1A3A6B"><div class="sc-rn">CMO</div></div>
+        <div class="sc-m"><span class="sc-mn">Market Share</span><span class="sc-mv warn">23.4%</span></div>
+        <div class="sc-m"><span class="sc-mn">LTV / CAC</span><span class="sc-mv">4.3&times;</span></div>
+        <div class="sc-m"><span class="sc-mn">Brand Index</span><span class="sc-mv warn">58 / 100</span></div>
+        <div class="sc-bw"><div class="sc-b warn" style="width:58%"></div></div>
+      </div>
+      <div class="sc-card"><div class="sc-top" style="border-top:3px solid #4A2060"><div class="sc-rn">COO</div></div>
+        <div class="sc-m"><span class="sc-mn">Capacity Utilisation</span><span class="sc-mv good">87%</span></div>
+        <div class="sc-m"><span class="sc-mn">DIO</span><span class="sc-mv bad">68 days</span></div>
+        <div class="sc-m"><span class="sc-mn">Supplier SLA</span><span class="sc-mv warn">78%</span></div>
+        <div class="sc-bw"><div class="sc-b warn" style="width:61%"></div></div>
+      </div>
+      <div class="sc-card"><div class="sc-top" style="border-top:3px solid #8A4A00"><div class="sc-rn">CPO</div></div>
+        <div class="sc-m"><span class="sc-mn">R&amp;D Velocity</span><span class="sc-mv warn">2.1&times;</span></div>
+        <div class="sc-m"><span class="sc-mn">Tech Debt</span><span class="sc-mv warn">42%</span></div>
+        <div class="sc-m"><span class="sc-mn">Failure Rate</span><span class="sc-mv bad">2.8%</span></div>
+        <div class="sc-bw"><div class="sc-b warn" style="width:52%"></div></div>
+      </div>
+      <div class="sc-card"><div class="sc-top" style="border-top:3px solid #7A1423"><div class="sc-rn">CHRO</div></div>
+        <div class="sc-m"><span class="sc-mn">Regrettable Turnover</span><span class="sc-mv bad">14.2%</span></div>
+        <div class="sc-m"><span class="sc-mn">Productivity Index</span><span class="sc-mv warn">72 / 100</span></div>
+        <div class="sc-m"><span class="sc-mn">Upskill Velocity</span><span class="sc-mv bad">0.6&times;</span></div>
+        <div class="sc-bw"><div class="sc-b bad" style="width:38%"></div></div>
+      </div>
+    </div>
+
+    <div class="ev-card"><div class="f-hdr">Live Enterprise Value Calculation</div>
+      <div class="ev-comps">
+        <div class="ev-c"><div class="ec-l">EBITDA</div><div class="ec-v">&#8377;268.8 Cr</div><div class="ec-n">11.2% margin &middot; Opening</div></div>
+        <div class="ev-c"><div class="ec-l">&times; Multiple &times; Narrative</div><div class="ec-v">6.8&times; &middot; 0.92&times;</div><div class="ec-n">Compressed sector multiple</div></div>
+        <div class="ev-c"><div class="ec-l">Share Velocity Penalty</div><div class="ec-v bad">&minus;&#8377;11.1 Cr</div><div class="ec-n">&minus;1.1 pp &times; &#8377;10.1 Cr/pp</div></div>
+        <div class="ev-c"><div class="ec-l">Morale Penalty</div><div class="ec-v bad">&minus;&#8377;10.8 Cr</div><div class="ec-n">(70&minus;61) &times; &#8377;1.2 Cr</div></div>
+      </div>
+      <div class="ev-final">
+        <div class="evf-item"><div class="evf-l">Current Simulated EV</div><div class="evf-v cur">&#8377;18.4 Cr</div></div>
+        <div style="font-size:1.8rem;color:var(--rule);font-weight:300">&rarr;</div>
+        <div class="evf-item"><div class="evf-l">Target by Year 3 Q4</div><div class="evf-v tgt">&#8377;22.0 Cr</div></div>
+        <div style="font-size:1.8rem;color:var(--rule);font-weight:300">=</div>
+        <div class="evf-item" style="padding:14px 22px;background:var(--crimson-tint);border:1px solid var(--crimson)"><div class="evf-l" style="color:var(--crimson)">Gap to Close</div><div class="evf-v gap">&minus;&#8377;3.6 Cr</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="m-brief"><div class="mb"><div class="mh"><div class="mt">Iron Horizon &mdash; Company Brief</div><button class="mc" onclick="CM('m-brief')">&#10005;</button></div><div class="mbody">
+  <h3>The Company</h3><p>Iron Horizon Manufacturing Ltd. is a 34-year-old mid-market hardware company headquartered in Pune, Maharashtra. Annual revenue: &#8377;2,400 Crore. Employees: 3,200 across 4 plants. The company designs and manufactures precision industrial hardware for enterprise customers in manufacturing, logistics, and infrastructure sectors.</p>
+  <h3>The Problem</h3><ul>
+    <li>Legacy product lines account for 78% of revenue &mdash; and the category is declining 4.2% per quarter as AI-integrated alternatives capture enterprise spend</li>
+    <li>EBITDA margin has compressed from 18.4% (five years ago) to 11.2% today &mdash; driven by labour inflation, rising input costs, and declining pricing power</li>
+    <li>Two failed product launches in 36 months have eroded brand confidence and introduced warranty liability of &#8377;14.2 Cr</li>
+    <li>Legacy debt of &#8377;380 Cr at 10.8% average cost constrains strategic flexibility in a high-rate environment</li>
+  </ul>
+  <h3>The Stakes</h3><ul>
+    <li>If enterprise value does not recover to &#8377;22 Cr by Year 3, the Board will initiate a strategic review &mdash; likely a sale or break-up</li>
+    <li>The management team has three simulated years to prove the business is viable under their leadership</li>
+    <li>All decisions have mathematically linked consequences &mdash; there are no consequence-free choices in this simulation</li>
+  </ul>
+  <h3>Simulation Rules</h3><ul>
+    <li>Each role has private data that other roles do not initially see &mdash; create genuine information asymmetry</li>
+    <li>Budget negotiations must happen in the plenum &mdash; no side deals before the group session</li>
+    <li>The facilitator plays the Board at H3, H8, and H11, and plays Granite Capital at H9</li>
+    <li>All crisis response decisions must be written and signed by the responsible executive before the next phase begins</li>
+  </ul>
+</div></div></div>
+
+<div class="mo" id="m-fac"><div class="mb"><div class="mh"><div class="mt">Facilitation Guide &amp; Playbook</div><button class="mc" onclick="CM('m-fac')">&#10005;</button></div><div class="mbody">
+  <h3>Facilitator Philosophy</h3><p>Your role is not to teach &mdash; it is to pressure-test. The simulation works because real executives face the same structural tensions these teams face. Your job is to ensure no team escapes those tensions through consensus or avoidance.</p>
+  <h3>Core Facilitation Rules</h3><ul>
+    <li>Never let the CEO speak for the CFO or vice versa. Force each role to own their data and their decisions independently.</li>
+    <li>If a team reaches consensus too quickly, the dissenting view was suppressed. Surface it: &ldquo;Who in this room actually disagrees? Say it now.&rdquo;</li>
+    <li>Enforce consequence acknowledgment: before any decision is final, the CHRO and CFO must verbally confirm what the other roles lose as a result.</li>
+    <li>As the Board: ask for numbers, not narratives. If a team says &ldquo;we are investing in talent,&rdquo; respond: &ldquo;At what cost, with what expected return, by when?&rdquo;</li>
+    <li>As Granite Capital: do not be moved by emotion. Counter any non-financial argument with: &ldquo;How does that appear in the EV calculation?&rdquo;</li>
+  </ul>
+  <h3>Scoring Principles</h3><ul>
+    <li>Teams are scored on final EV &mdash; but also on the quality of reasoning behind each decision.</li>
+    <li>A team that makes bad decisions but demonstrates clear understanding of trade-offs scores higher than one that gets lucky but cannot explain the numbers.</li>
+    <li>Penalise any team that allows a role to be silent during Board Review sessions. Every executive must speak on record.</li>
+    <li>Award a &ldquo;Courage Premium&rdquo; of +5% EV if a team makes a decision that is clearly right long-term but painful short-term &mdash; and can articulate the cost precisely.</li>
+  </ul>
+  <h3>Emergency Debrief Triggers</h3><ul>
+    <li>DSCR drops below 1.20&times;: pause simulation; hold 10-minute emergency session. CFO must present recovery plan.</li>
+    <li>Talent Health drops below 50: announce 3 senior engineers have resigned. CPO must restate their roadmap on the spot.</li>
+    <li>Market share falls below 18%: call emergency board call. One team member must resign or be reassigned as condition of continuing.</li>
+  </ul>
+</div></div></div>
+
+<!-- JAVASCRIPT -->
+<script>
+const S={ph:0,inj:[false,false,false],v:{ev:18.4,fcf:142,ms:23.4,eb:11.2,mo:61,ds:1.42}};
+const PH=[
+  {y:'Year 1 \u00b7 Q1',n:'Orientation & Role Assumption',c:'Teams receive company dossiers, role cards, and opening financial statements. The CEO briefs the board on strategic intent. Each executive conducts a 15-minute solo deep-dive into their functional data.',m:'<strong>High-Rate Environment.</strong> RBI benchmark at 6.8%. Corporate debt yields at 9.2\u201311.4% for mid-market issuers. EV/EBITDA multiples compressed to 6\u20138\u00d7 from historical 10\u201312\u00d7. Inflation at 6.1% driving wage pressure.',d:['Role assumption statements \u2014 written, 200 words each','Three opening priority statements per role','CEO presents 90-day vision to the facilitator-board','CFO confirms opening cash runway (22 months)']},
+  {y:'Year 1 \u00b7 Q1',n:'Baseline Analysis & Strategy Sprint',c:'Cross-functional data sharing round. Each role presents their most critical data stream to peers. Teams identify the two most dangerous structural risks and map the friction matrix.',m:'<strong>Competitive Acceleration.</strong> Inflation at 6.1%; 3 competitor products launched Q4 with 20% lower price points. Enterprise buyers issuing RFPs for AI-integrated solutions.',d:['One-page Strategy Canvas per team','Initial KPI targets set per role \u2014 committed','Friction matrix mapping completed','Top 2 strategic bets identified and debated']},
+  {y:'Year 1 \u00b7 Q2',n:'Functional Planning & Budget Wars',c:'The main budget negotiation round. Each role submits a spending request. CFO has limited capital. Total requests will exceed budget by 35\u201345%. CEO must mediate.',m:'<strong>Capital Constraints Tighten.</strong> Debt costs rising to 10.8% for IH. Supply chain lead times extended to 14 weeks. Tech salaries up 18% YoY.',d:['Consolidated budget with cross-functional sign-off','Trade-off log \u2014 who lost what','COO supply chain configuration decision','CPO R&D vs. tech-debt split decision']},
+  {y:'Year 1 \u00b7 Q3\u20134',n:'Year 1 Execution & Board Review I',c:'Mid-year execution review followed by the first formal board session. Facilitator plays Board. Teams must present results against their committed KPIs.',m:'<strong>Revenue Miss.</strong> Consumer sentiment softening. Competitor gaining 2.3 pp market share. Q3 revenue missed consensus by 6%.',d:['Board presentation \u2014 15 minutes','Written response to 3 board challenge questions','Revised KPI targets for Year 2 (committed)','CEO shareholder letter draft']},
+  {y:'Year 2 \u00b7 Q1',n:'Crisis I \u2014 AI Competitor Launch',c:'NovaTech launches Axiom-X. Emergency war room. CMO and CPO must align on response strategy. CFO models cash impact. CEO frames board communication.',m:'<strong>CRISIS: Market Disruption.</strong> NovaTech Axiom-X at \u20b918,400 \u2014 28% below IH flagship. 42,000 pre-orders in 72 hours. Analyst downgrade issued.',d:['Crisis response playbook \u2014 30-min written deadline','CPO product roadmap options (3 scenarios)','CFO financial impact model','CEO board communication draft']},
+  {y:'Year 2 \u00b7 Q2',n:'Strategic Pivot & Realignment',c:'Post-crisis stabilisation. Axiom-X has taken 3.8 pp market share in 6 weeks. IH share now at 19.6%. Teams must update their strategic roadmap.',m:'<strong>Post-Disruption Recalibration.</strong> IH market share at 19.6%. Enterprise buyers actively evaluating Axiom-X. Pipeline showing 18% longer sales cycles.',d:['Updated 18-month strategic roadmap','Cross-functional dependency map (revised)','COO manufacturing reconfiguration plan','CHRO talent capability gap assessment']},
+  {y:'Year 2 \u00b7 Q2\u20133',n:'Crisis II \u2014 Supplier Bankruptcy',c:'Helios Components files for insolvency. IH has 18 days of safety stock. COO leads; every other role is implicated. Pre-crisis supply chain configuration determines severity.',m:'<strong>CRISIS: Supply Chain Shock.</strong> Helios Components insolvent. Air-freight +340%. Nearest alternative: 11-week qualification lead time.',d:['30-day production continuity plan','Alternative supplier shortlist with timeline','CFO cash reserve protection memo','CEO investor holding statement']},
+  {y:'Year 2 \u00b7 Q4',n:'Emergency Executive Session',c:'Double shock. DSCR at 1.18\u00d7 \u2014 below covenant threshold. Teams must make their hardest decisions. There are no good options. The facilitator gives no guidance.',m:'<strong>COVENANT BREACH ZONE.</strong> DSCR 1.18\u00d7 vs. 1.20\u00d7 floor. Bank relationship manager calling. Production halted 3 weeks.',d:['Hard decisions memo with consequence acknowledgment','DSCR recovery plan \u2014 specific, quantified','CEO all-hands communication','CFO emergency board briefing (written)']},
+  {y:'Year 2 \u00b7 Q4',n:'Year 2 Board Review II',c:'Year 2 closes with EV compressed 18% from opening. Board patience exhausted. Facilitator activates most aggressive board persona.',m:'<strong>Board Crisis Point.</strong> EV \u221218% from start. Market share 19.6%. Board Confidence 48/100. Activist interest reported in media.',d:['Shareholder letter (CEO signed)','3-scenario EV projection (bear / base / bull)','CHRO workforce health report','CFO covenant compliance plan']},
+  {y:'Year 3 \u00b7 Q1\u20132',n:'Crisis III \u2014 Activist Investor',c:'Granite Capital discloses 10.3% stake and issues demands. Board must respond within 21 days. CEO and CHRO are in direct conflict.',m:'<strong>CRISIS: Activist Engagement.</strong> Granite Capital 10.3% stake. Open letter: 15% headcount cut, \u20b980 Cr buyback, CEO replacement.',d:['Board response letter to Granite (CEO signed)','CHRO workforce consequence model (quantified)','CEO media statement','CFO buyback vs. investment trade-off model']},
+  {y:'Year 3 \u00b7 Q2\u20133',n:'Final Restructure & Value Capture',c:'Final execution window. All prior decisions compound. Teams integrate choices into a unified final P&L and EV model.',m:'<strong>Value Realisation Window.</strong> Market beginning to price in either recovery or terminal decline. CPO product announcements will determine narrative.',d:['Final integrated P&L (3-year summary)','3-scenario EV model','Leadership legacy statement','Board deck \u2014 10 slides maximum']},
+  {y:'Year 3 \u00b7 Q4',n:'Final Board Presentation & Valuation',c:'The simulation concludes. Each team presents to the full board. Scoring is applied against the Valuation Formula.',m:'<strong>End-State Assessment.</strong> Board assesses team against all 6 role KPIs, the Valuation Formula, and decision quality rubric.',d:['20-minute board presentation per team','EV final score (calculated live)','Individual role debrief \u2014 2 minutes each','Written reflection: one decision you would reverse, and why']}
+];
+const BQ={1:['Your EBITDA margin compressed 3.4 percentage points in Year 1. Name the single decision your team made that caused the most damage, and why you will not repeat it.','CMO, your market share is down 1.1 points. CFO, you denied the discount programme. One of you is wrong. Settle it here, in front of the board.','CFO, your DSCR sits at 1.42\u00d7. If one more shock hits this year, you are in covenant breach. What is your contingency \u2014 and why is it not on the table already?','CHRO, regrettable turnover is at 14.2%. Replacement cost per senior engineer: \u20b918.6 lakhs. What is the ROI of the upskilling budget you are asking us to approve?','CEO, the board has lost 18% confidence in your strategy. Give us one number that tells us whether you are winning. Defend it in 90 seconds.'],2:['You faced two crises this year. Which decision made the second crisis worse? Be precise.','COO, your supply chain configuration was set in Month 2. How much did that single decision cost this company in the Crisis II response?','CFO, DSCR reached 1.18\u00d7. At what point did you know you were heading there, and what did you do about it?','CPO, your product roadmap has not shipped. The competitor is 10 months ahead. What is the honest date when Iron Horizon returns to competitive parity?','CEO, your Board Confidence score is 48 out of 100. What would you need to show this board in the next 30 days to get it above 65? Numbers, not narrative.'],3:['Three years. One question: Did this management team create or destroy enterprise value, and by exactly how much?','Looking back at every cross-functional conflict \u2014 which one did you resolve correctly, and which one do you regret?','CHRO, the Talent Health score started at 61. What is the honest verdict on your workforce strategy?','CFO, if this board decided today to sell Iron Horizon, what is the realistic price range? Walk us through the Valuation Formula with your actual numbers.','CEO, Granite Capital demanded your resignation. Looking at these three years, were they wrong?']};
+
+function G(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');document.querySelectorAll('.nb').forEach((b,i)=>b.classList.remove('active'));const m={intro:0,fac:1,roles:2,crisis:3,board:4,score:5};document.querySelectorAll('.nb')[m[id]].classList.add('active');document.getElementById('gNav').classList.remove('open');window.scrollTo(0,0);}
+function TN(){document.getElementById('gNav').classList.toggle('open');}
+function SP(i,btn){S.ph=i;const p=PH[i];document.querySelectorAll('.pb').forEach((b,j)=>{b.classList.remove('active','done');if(j<i)b.classList.add('done');});const btns=document.querySelectorAll('.pb');if(btn)btn.classList.add('active');else if(btns[i])btns[i].classList.add('active');document.querySelectorAll('.th').forEach((h,j)=>{h.classList.remove('active','done');if(j===i)h.classList.add('active');else if(j<i)h.classList.add('done');});document.getElementById('hY').textContent=p.y;document.getElementById('hP').textContent=p.n;document.getElementById('pdCtx').innerHTML=p.c;document.getElementById('pdMacro').innerHTML=p.m;document.getElementById('pdDel').innerHTML=p.d.map(d=>'<li>'+d+'</li>').join('');}
+function AP(){if(S.ph<11){S.ph++;SP(S.ph,null);aStress();ST('Phase \u2192 H'+S.ph,PH[S.ph].n,false);}}
+function RV(){const v=S.v;sV('ev','\u20b9'+v.ev.toFixed(1)+' Cr',v.ev<16?'critical':v.ev<20?'warning':'healthy',v.ev<18.4?'\u25bc Declining':'\u25b2 Recovering',v.ev<18.4);sV('fcf','\u20b9'+v.fcf+' L',v.fcf<80?'critical':v.fcf<120?'warning':'healthy',v.fcf<142?'\u25bc Falling':'\u25b2 Stable',v.fcf<142);sV('ms',v.ms.toFixed(1)+'%',v.ms<18?'critical':v.ms<21?'warning':'healthy',v.ms<23.4?'\u25bc Losing share':'\u25b2 Gaining',v.ms<23.4);sV('eb',v.eb.toFixed(1)+'%',v.eb<8?'critical':v.eb<11?'warning':'healthy',v.eb<11.2?'\u25bc Compressing':'\u25b2 Expanding',v.eb<11.2);sV('mo',v.mo+' / 100',v.mo<50?'critical':v.mo<65?'warning':'healthy',v.mo<61?'\u25bc Deteriorating':'\u25b2 Improving',v.mo<61);sV('ds',v.ds.toFixed(2)+'\u00d7',v.ds<1.2?'critical':v.ds<1.35?'warning':'healthy',v.ds<1.42?'\u25bc Near breach':'\u25b2 Safe',v.ds<1.42);}
+function sV(k,val,st,d,dn){const c=document.getElementById('vc-'+k);c.className='vc '+st;document.getElementById('vv-'+k).textContent=val;const de=document.getElementById('vd-'+k);de.textContent=d;de.className='vd '+(dn?'down':'up');}
+function aStress(){const v=S.v;v.ev=Math.max(10,v.ev-1.2);v.fcf=Math.max(20,v.fcf-18);v.ms=Math.max(15,v.ms-0.8);v.eb=Math.max(4,v.eb-0.9);v.mo=Math.max(30,v.mo-6);v.ds=Math.max(1.0,v.ds-0.08);RV();ST('Market Stress Applied','All enterprise vitals have degraded. Review dashboards.',true);}
+function aRecov(){const v=S.v;v.ev=Math.min(26,v.ev+0.8);v.fcf=Math.min(200,v.fcf+12);v.ms=Math.min(28,v.ms+0.4);v.eb=Math.min(18,v.eb+0.6);v.mo=Math.min(90,v.mo+4);v.ds=Math.min(2.0,v.ds+0.06);RV();ST('Recovery Applied','Strategic interventions reflected in vitals.',false);}
+function SR(r,btn){document.querySelectorAll('.rp').forEach(p=>p.classList.remove('active'));document.getElementById('rp-'+r).classList.add('active');document.querySelectorAll('.rt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function UL(el,id,sfx){document.getElementById(id).textContent=el.value+(sfx||'%');}
+function INJ(n){if(S.inj[n-1])return;S.inj[n-1]=true;document.getElementById('cc'+n).classList.add('injected');const b=document.getElementById('ib'+n);b.textContent='\u2713 Crisis Injected \u2014 Teams Notified';b.classList.add('done');aStress();aStress();const nm=['NovaTech Axiom-X Launch','Helios Components Insolvency','Granite Capital Activist Campaign'];ST('\u26a1 Crisis Injected',nm[n-1]+' \u2014 Deploy to teams now.',true);}
+function PD(el){el.closest('.cc-body').querySelectorAll('.do').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+function SBS(n){const lb={1:'Session I \u2014 Year 1 Review',2:'Session II \u2014 Year 2 Review',3:'Session III \u2014 Final Assessment'};document.getElementById('bbadge').textContent=lb[n];document.getElementById('bqs').innerHTML=BQ[n].map(q=>'<li>'+q+'</li>').join('');}
+function OM(id){document.getElementById(id).classList.add('open');}
+function CM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+function ST(t,m,c){const box=document.getElementById('TC'),el=document.createElement('div');el.className='toast'+(c?' crisis':'');el.innerHTML='<div class="tt-t">'+t+'</div><div class="tt-m">'+m+'</div>';box.appendChild(el);setTimeout(()=>el.remove(),5000);}
+RV();SP(0,null);
+</script>
+</body>
+</html>
