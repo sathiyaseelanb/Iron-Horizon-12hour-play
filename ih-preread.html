@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Iron Horizon — Conceptual Pre-Read</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--c:#A51C30;--cd:#7A1423;--ct:#F9F0F2;--cp:#FDF5F6;--ink:#111;--ch:#333;--st:#5A5A5A;--mid:#888;--lt:#BBB;--ru:#DEDEDE;--wa:#F6F6F6;--wh:#FFF;--gr:#1A6B3A;--gb:#EEF7F2;--am:#7A5A00;--ab:#FFF8E6;--fd:'Playfair Display',Georgia,serif;--fb:'Source Serif 4',Georgia,serif;--fm:'DM Mono','Courier New',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--wh);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.7;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--wa)}::-webkit-scrollbar-thumb{background:var(--lt);border-radius:3px}
+/* NAV STRIP */
+.ns{background:var(--c);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ns-logo{font-family:var(--fd);font-size:1rem;font-weight:700;color:#fff;white-space:nowrap}
+.ns-logo span{font-size:.62rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-left:10px}
+.ns-tag{margin-left:auto;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);padding:4px 12px;border:1px solid rgba(255,255,255,.28);border-radius:2px}
+/* WRAPPER */
+.wrap{max-width:820px;margin:0 auto;padding:52px 24px 80px}
+/* TYPOGRAPHY */
+h1{font-family:var(--fd);font-size:clamp(2rem,5vw,3rem);font-weight:900;color:var(--ink);line-height:1.1;margin-bottom:8px}
+h2{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--ink);margin:44px 0 12px;line-height:1.2}
+h3{font-family:var(--fd);font-size:1.15rem;font-weight:700;color:var(--c);margin:28px 0 8px}
+h4{font-family:var(--fm);font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--st);margin:22px 0 8px}
+p{font-size:1rem;color:var(--ch);line-height:1.75;margin-bottom:1rem}
+p:last-child{margin-bottom:0}
+/* RULE */
+.crimson-rule{border:none;border-top:3px solid var(--c);margin:0 0 32px}
+.thin-rule{border:none;border-top:1px solid var(--ru);margin:24px 0}
+/* LEAD */
+.lead{font-size:1.15rem;color:var(--ch);line-height:1.8;margin-bottom:2rem;font-style:italic}
+/* EYEBROW */
+.eyebrow{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:10px;display:block}
+/* CARDS */
+.box{border:1px solid var(--ru);border-top:3px solid var(--c);padding:24px 28px;margin:20px 0;background:var(--wh)}
+.box-am{border:1px solid #D4A000;border-top:3px solid #D4A000;padding:24px 28px;margin:20px 0;background:var(--ab)}
+.box-gr{border:1px solid #2A9A52;border-top:3px solid var(--gr);padding:24px 28px;margin:20px 0;background:var(--gb)}
+.box-warn{border:1px solid var(--c);border-left:4px solid var(--c);padding:16px 20px;margin:20px 0;background:var(--ct)}
+/* CALLOUT */
+.callout{background:var(--c);color:#fff;padding:28px 32px;margin:28px 0}
+.callout p{color:rgba(255,255,255,.88)}
+.callout h3{color:#fff;margin-top:0}
+/* LIST */
+ul.styled{list-style:none;margin:12px 0 20px}
+ul.styled li{padding:8px 0 8px 20px;border-bottom:1px solid var(--ru);position:relative;font-size:.95rem;color:var(--ch);line-height:1.6}
+ul.styled li:last-child{border-bottom:none}
+ul.styled li::before{content:'—';position:absolute;left:0;color:var(--c);font-weight:700}
+ol.styled{padding-left:0;list-style:none;counter-reset:ol;margin:12px 0 20px}
+ol.styled li{counter-increment:ol;padding:10px 0 10px 36px;border-bottom:1px solid var(--ru);position:relative;font-size:.95rem;color:var(--ch);line-height:1.6}
+ol.styled li:last-child{border-bottom:none}
+ol.styled li::before{content:counter(ol);position:absolute;left:0;top:10px;width:24px;height:24px;background:var(--c);color:#fff;font-family:var(--fm);font-size:.78rem;font-weight:500;display:flex;align-items:center;justify-content:center;border-radius:50%}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{background:var(--ink);color:#fff;font-family:var(--fd);font-size:.78rem;font-weight:700;letter-spacing:.05em;padding:11px 14px;text-align:left}
+td{padding:10px 14px;border-bottom:1px solid var(--ru);color:var(--ch);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--wa)}
+tr.hl-c td{background:var(--ct)}
+tr.hl-a td{background:var(--ab)}
+tr.hl-g td{background:var(--gb)}
+/* MONO DATA */
+.mono{font-family:var(--fm);font-size:.88rem;color:var(--c)}
+.data-box{background:var(--wa);border:1px solid var(--ru);border-left:4px solid var(--c);padding:16px 20px;margin:16px 0;font-family:var(--fm);font-size:.86rem;line-height:2;overflow-x:auto;white-space:pre}
+/* STATUS BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:2px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:var(--fm)}
+.badge-r{background:var(--ct);border:1px solid var(--c);color:var(--c)}
+.badge-g{background:var(--gb);border:1px solid var(--gr);color:var(--gr)}
+.badge-a{background:var(--ab);border:1px solid var(--am);color:var(--am)}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+/* STAT ROW */
+.stat-row{display:flex;gap:0;border:1px solid var(--ru);margin:20px 0}
+.stat-cell{flex:1;padding:18px 16px;border-right:1px solid var(--ru);text-align:center}
+.stat-cell:last-child{border-right:none}
+.stat-val{font-family:var(--fd);font-size:1.8rem;font-weight:700;color:var(--c);display:block;line-height:1}
+.stat-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--st);display:block;margin-top:5px}
+/* CTA BUTTON */
+.cta{display:inline-block;background:var(--c);color:#fff;font-family:var(--fd);font-size:1rem;font-weight:700;padding:14px 36px;border:none;cursor:pointer;border-radius:2px;text-decoration:none;transition:background .15s,transform .12s;letter-spacing:.02em}
+.cta:hover{background:var(--cd);transform:translateY(-1px)}
+.cta-outline{display:inline-block;background:transparent;color:var(--c);font-family:var(--fb);font-size:.9rem;font-weight:600;padding:11px 26px;border:2px solid var(--c);cursor:pointer;border-radius:2px;text-decoration:none;transition:background .15s;letter-spacing:.02em}
+.cta-outline:hover{background:var(--ct)}
+/* FOOTER */
+.doc-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--ru);display:flex;justify-content:space-between;align-items:center;flex-wrap:gap;font-size:.8rem;color:var(--lt)}
+/* RESPONSIVE */
+@media(max-width:640px){.wrap{padding:32px 16px 60px}.grid2,.grid3{grid-template-columns:1fr}.stat-row{flex-direction:column}.stat-cell{border-right:none;border-bottom:1px solid var(--ru)}.stat-cell:last-child{border-bottom:none}}
+
+
+/* PRE-READ SPECIFIC */
+.hero{background:var(--c);padding:64px 24px 56px;text-align:center;color:#fff}
+.hero h1{color:#fff;margin-bottom:12px}
+.hero .lead{color:rgba(255,255,255,.85);max-width:600px;margin:0 auto 32px}
+.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;max-width:640px;margin:0 auto 40px;border:1px solid rgba(255,255,255,.25)}
+.hs{flex:1;min-width:110px;padding:16px;border-right:1px solid rgba(255,255,255,.2);text-align:center}
+.hs:last-child{border-right:none}
+.hs .v{font-family:var(--fd);font-size:1.7rem;font-weight:700;color:#fff;display:block}
+.hs .l{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);display:block;margin-top:4px}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.role-card{border:1px solid var(--ru);border-top:3px solid var(--c);padding:18px;background:var(--wh)}
+.role-card.cfo{border-top-color:#1A5C36}.role-card.cmo{border-top-color:#1A3A6B}
+.role-card.coo{border-top-color:#4A2060}.role-card.cpo{border-top-color:#8A4A00}.role-card.chro{border-top-color:#7A1423}
+.rc-title{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.rc-sub{font-size:.82rem;color:var(--st);font-style:italic;margin-bottom:10px}
+.rc-kpi{font-family:var(--fm);font-size:.8rem;color:var(--c);font-weight:500;padding:5px 9px;background:var(--ct);border:1px solid var(--c);display:inline-block;margin-bottom:10px;border-radius:2px}
+.rc-kpi.cfo{color:#1A5C36;background:var(--gb);border-color:#1A5C36}
+.rc-kpi.cmo{color:#1A3A6B;background:#EEF0F8;border-color:#1A3A6B}
+.rc-kpi.coo{color:#4A2060;background:#F3EEF8;border-color:#4A2060}
+.rc-kpi.cpo{color:#8A4A00;background:var(--ab);border-color:#8A4A00}
+.rc-kpi.chro{color:#7A1423;background:var(--ct);border-color:#7A1423}
+.rc-desc{font-size:.84rem;color:var(--ch);line-height:1.6}
+.timeline-strip{display:flex;gap:3px;margin:16px 0;flex-wrap:wrap}
+.ts-phase{flex:1;min-width:70px;padding:10px 8px;background:var(--wa);border:1px solid var(--ru);text-align:center;border-radius:2px}
+.ts-phase.board{background:var(--ab);border-color:#D4A000}.ts-phase.crisis{background:var(--ct);border-color:var(--c)}
+.ts-num{font-family:var(--fm);font-size:.72rem;font-weight:500;color:var(--st)}
+.ts-name{font-size:.65rem;color:var(--ch);margin-top:2px}
+.friction-box{border:1px solid var(--ru);border-left:4px solid var(--c);padding:16px 20px;margin:12px 0;background:var(--cp)}
+.fr-pair{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:6px}
+.fr-text{font-size:.9rem;color:var(--ch);line-height:1.6;margin-bottom:5px}
+.fr-math{font-family:var(--fm);font-size:.78rem;color:var(--cd)}
+.start-block{text-align:center;padding:48px 24px;background:var(--wa);border:1px solid var(--ru);border-top:4px solid var(--c);margin:48px 0}
+@media(max-width:640px){.role-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="ns">
+  <div class="ns-logo">IRON HORIZON <span>Executive Strategy Simulation</span></div>
+  <div class="ns-tag">Participant Pre-Read</div>
+</nav>
+
+<div class="hero">
+  <span class="eyebrow" style="color:rgba(255,255,255,.75)">Conceptual Pre-Read &mdash; Complete Before the Simulation</span>
+  <h1>Iron Horizon</h1>
+  <p class="lead">You are about to inherit a company in distress. This document prepares you to lead one of six executive roles in a high-stakes business simulation. Read it carefully. The concepts here will determine how you reason &mdash; not just what you decide.</p>
+  <div class="hero-stats">
+    <div class="hs"><span class="v">&#8377;2,400Cr</span><span class="l">Opening Revenue</span></div>
+    <div class="hs"><span class="v">11.2%</span><span class="l">EBITDA Margin</span></div>
+    <div class="hs"><span class="v">&#8377;18.4Cr</span><span class="l">Enterprise Value</span></div>
+    <div class="hs"><span class="v">3</span><span class="l">Crisis Events</span></div>
+    <div class="hs"><span class="v">&#8377;22Cr</span><span class="l">Target EV by Y3</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <span class="eyebrow">Section 1</span>
+  <h2>The Company You Are Inheriting</h2>
+  <hr class="crimson-rule">
+  <p>Iron Horizon Manufacturing Ltd. is a 34-year-old mid-market hardware company headquartered in Pune, Maharashtra. It was built on precision industrial hardware &mdash; actuators, sensors, and control systems for enterprise customers across manufacturing, logistics, and infrastructure. For two decades, it was the dominant domestic player in its category.</p>
+  <p>Today, that dominance is eroding. The market has changed. AI-integrated hardware platforms from new-generation competitors are redefining what enterprise buyers expect, at price points 20&ndash;30% below what Iron Horizon charges. The company&rsquo;s legacy architecture &mdash; its products, its processes, its cost structure &mdash; was designed for a world that no longer exists.</p>
+
+  <div class="box">
+    <h3 style="margin-top:0">Company Snapshot &mdash; Opening Position</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Metric</th><th>Iron Horizon</th><th>Industry Benchmark</th><th>Status</th></tr>
+      <tr><td>Annual Revenue</td><td>&#8377;2,400 Crore</td><td>&mdash;</td><td><span class="badge badge-g">Stable</span></td></tr>
+      <tr><td>EBITDA Margin</td><td>11.2%</td><td>16&ndash;18%</td><td><span class="badge badge-r">Warning</span></td></tr>
+      <tr><td>Market Share</td><td>23.4%</td><td>&mdash;</td><td><span class="badge badge-a">Declining</span></td></tr>
+      <tr><td>Debt-to-Equity</td><td>0.59&times;</td><td>0.35&times;</td><td><span class="badge badge-a">Elevated</span></td></tr>
+      <tr><td>Regrettable Turnover</td><td>14.2%</td><td>8%</td><td><span class="badge badge-r">Critical</span></td></tr>
+      <tr><td>DSCR</td><td>1.42&times;</td><td>&mdash;</td><td><span class="badge badge-g">Adequate</span></td></tr>
+      <tr><td>Enterprise Value</td><td>&#8377;18.4 Crore</td><td>&mdash;</td><td><span class="badge badge-a">Below Target</span></td></tr>
+    </table></div>
+  </div>
+
+  <span class="eyebrow">Section 2</span>
+  <h2>The Conceptual Framework You Need</h2>
+  <hr class="crimson-rule">
+  <p>Before you open a role dashboard, you need to understand three conceptual pillars that govern how this simulation works. These are not abstract theories &mdash; they are the operating logic of every decision you will make.</p>
+
+  <h3>Pillar 1 &mdash; Enterprise Value as the Integrating Metric</h3>
+  <p>Enterprise Value (EV) is the single score that matters at the end of the simulation. It reflects the sum of all decisions made across all six roles. It is calculated as:</p>
+  <div class="data-box">EV  =  (EBITDA &times; Sector_Multiple &times; Narrative_Modifier)
+     +  (Market_Share_Velocity &times; Revenue_Base &times; 0.4)
+     &minus;  (Morale_Penalty &times; 0.18)
+
+Opening EV : &#8377;18.4 Crore
+Target EV  : &#8377;22.0 Crore  (by Year 3, Q4)
+Gap        : &#8377;3.6 Crore    (to be created through decisions)</div>
+  <p>What this formula means in practice: <strong>EBITDA is necessary but not sufficient.</strong> A team that improves margins but loses market share, destroys morale, or fails to craft a credible board narrative will not hit &#8377;22 Cr. All six roles must contribute simultaneously.</p>
+
+  <h3>Pillar 2 &mdash; Cross-Functional Cascades</h3>
+  <p>The most important concept in this simulation is the <em>cascade</em>: decisions made in one function produce unintended consequences in others. These cascades are mathematical, not rhetorical &mdash; they are built into the scoring logic.</p>
+  <div class="friction-box">
+    <div class="fr-pair">CHRO Morale Score &rarr; COO Production &rarr; CPO Velocity &rarr; EBITDA &rarr; EV</div>
+    <div class="fr-text">At current Talent Health of 61/100 (below the 70-point threshold), COO production efficiency degrades by 5.76%. This reduces factory throughput, raises COGS, and compresses EBITDA by 2.1 percentage points. Simultaneously, engineering attrition slows CPO sprint velocity by 0.7&times;, delaying the competitive response by two quarters.</div>
+    <div class="fr-math">Net EV impact of current morale trajectory: &minus;&#8377;3.4 Crore over 18 months</div>
+  </div>
+  <div class="friction-box">
+    <div class="fr-pair">CFO CapEx Restriction &rarr; COO Capacity &rarr; CMO Revenue &rarr; EBITDA</div>
+    <div class="fr-text">When the CFO restricts CapEx to below 40% of requests, COO capacity utilisation falls to 68% (from the optimal 82&ndash;92% band), directly constraining the revenue base CMO can sell from. This reduces EBITDA margin by approximately 2.8 percentage points within two quarters.</div>
+    <div class="fr-math">The CFO&rsquo;s &ldquo;safe&rdquo; decision is not safe for the team</div>
+  </div>
+  <div class="friction-box">
+    <div class="fr-pair">CMO Discount Programme &rarr; CFO DSCR &rarr; Lender Covenant Risk</div>
+    <div class="fr-text">A 12&ndash;15% discount programme compresses gross margin from 38% to 29%, burning &#8377;22 Crore in cash reserves over two quarters. This pushes DSCR from 1.42&times; toward 1.20&times; &mdash; the lender covenant floor. A breach triggers accelerated repayment, creating an existential cash crisis.</div>
+    <div class="fr-math">The CMO&rsquo;s market share decision is also the CFO&rsquo;s biggest risk</div>
+  </div>
+
+  <h3>Pillar 3 &mdash; The Three-Crisis Architecture</h3>
+  <p>The simulation introduces three crisis events at specific phases. They are not random. Each crisis is designed to expose the consequences of decisions made in earlier phases. If your team made good structural decisions before the crisis, its impact will be manageable. If you avoided the hard choices, the crisis will amplify the damage.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Crisis</th><th>Phase</th><th>Event</th><th>What It Tests</th></tr>
+    <tr class="hl-c"><td><strong>Crisis I</strong></td><td>H4 &mdash; Year 2 Q1</td><td>NovaTech Axiom-X AI competitor launch at &#8377;18,400 (28% below IH flagship)</td><td>CMO/CPO strategic alignment; CEO board communication speed</td></tr>
+    <tr class="hl-c"><td><strong>Crisis II</strong></td><td>H6 &mdash; Year 2 Q2</td><td>Helios Components (Tier-1 supplier, 84% of SKUs) files for insolvency; 18 days safety stock</td><td>COO supply chain configuration; CFO cash buffer adequacy</td></tr>
+    <tr class="hl-c"><td><strong>Crisis III</strong></td><td>H9 &mdash; Year 3 Q1</td><td>Granite Capital acquires 10.3% stake; demands 15% headcount cut + &#8377;80 Cr buyback + CEO resignation</td><td>CEO/CHRO conflict navigation; board strategy under pressure</td></tr>
+  </table></div>
+
+  <span class="eyebrow">Section 3</span>
+  <h2>The Six Executive Roles</h2>
+  <hr class="crimson-rule">
+  <p>Each participant takes one role. You will receive a private role card with data that other roles do not initially see. You are expected to know your own data deeply &mdash; and to negotiate, argue, and advocate for your function&rsquo;s priorities in the group plenum.</p>
+
+  <div class="role-grid">
+    <div class="role-card">
+      <div class="rc-title">&#128065; Chief Executive Officer</div>
+      <div class="rc-sub">Protect enterprise value. Align the board. Lead through ambiguity.</div>
+      <div class="rc-kpi">Primary KPI: Enterprise Value &#8377;18.4Cr &rarr; &#8377;22Cr</div>
+      <div class="rc-desc">You are accountable for the final EV score. Your capital allocation mandate and board narrative framing directly affect the sector multiple applied. You also hold the cross-functional friction map &mdash; you can see how every pair of functions creates trade-offs that compound or cancel.</div>
+    </div>
+    <div class="role-card cfo">
+      <div class="rc-title">&#128176; Chief Financial Officer</div>
+      <div class="rc-sub">Protect cash. Service debt. Ensure every rupee has a return.</div>
+      <div class="rc-kpi cfo">Primary KPI: DSCR 1.42&times; / FCF &#8377;142L</div>
+      <div class="rc-desc">You control the CapEx gate and OpEx discretion. You are the check on everyone else&rsquo;s ambitions. But restricting capital has cascading costs in COO, CPO, and CHRO functions. Your challenge is knowing which costs are real and which are politically inflated.</div>
+    </div>
+    <div class="role-card cmo">
+      <div class="rc-title">&#128225; Chief Marketing Officer</div>
+      <div class="rc-sub">Own the market. Defend share. Convert attention into revenue.</div>
+      <div class="rc-kpi cmo">Primary KPI: Market Share 23.4% (floor: 20%)</div>
+      <div class="rc-desc">You fight to hold market share as a competitor undercuts your price. Every discount you authorise damages the CFO&rsquo;s DSCR. Every brand cut the CFO makes damages your pipeline. You must make the case for revenue investment using LTV/CAC economics, not intuition.</div>
+    </div>
+    <div class="role-card coo">
+      <div class="rc-title">&#9881; Chief Operations Officer</div>
+      <div class="rc-sub">Run the machine. Never stop the line. Every idle minute costs margin.</div>
+      <div class="rc-kpi coo">Primary KPI: Capacity Utilisation 87%</div>
+      <div class="rc-desc">Your supply chain configuration decision (offshore vs. near-shore) and inventory buffer policy are made early &mdash; but their consequences arrive in Crisis II. You have 18 days of safety stock at opening. You know what that means. The question is whether you acted on it.</div>
+    </div>
+    <div class="role-card cpo">
+      <div class="rc-title">&#128300; Chief Product Officer</div>
+      <div class="rc-sub">Build what the market needs before it knows it needs it.</div>
+      <div class="rc-kpi cpo">Primary KPI: R&amp;D Velocity 2.1&times; (competitor: 3.8&times;)</div>
+      <div class="rc-desc">You carry 42% tech debt &mdash; approaching the 50% danger threshold. You are 10 months behind your competitor in product parity. The choice between debt paydown and new feature shipping is real: one path is safe for you but dangerous for the company; the other is the reverse.</div>
+    </div>
+    <div class="role-card chro">
+      <div class="rc-title">&#129516; Chief Human Resources Officer</div>
+      <div class="rc-sub">The workforce is the machine. Protect the engine.</div>
+      <div class="rc-kpi chro">Primary KPI: Regrettable Turnover 14.2% (target: &lt;8%)</div>
+      <div class="rc-desc">Morale at 61/100 is already degrading COO production by 5.76% and CPO velocity by 0.7&times;. Every 5% headcount cut saves &#8377;8.4 Cr but costs &#8377;12.6 Cr in attrition and productivity loss. You are the only person in the room who knows this mathematics &mdash; and who will be blamed when it plays out.</div>
+    </div>
+  </div>
+
+  <span class="eyebrow">Section 4</span>
+  <h2>The 12-Hour Simulation Structure</h2>
+  <hr class="crimson-rule">
+  <div class="timeline-strip">
+    <div class="ts-phase"><div class="ts-num">H0</div><div class="ts-name">Orientation</div></div>
+    <div class="ts-phase"><div class="ts-num">H1</div><div class="ts-name">Baseline</div></div>
+    <div class="ts-phase"><div class="ts-num">H2</div><div class="ts-name">Budget Wars</div></div>
+    <div class="ts-phase board"><div class="ts-num">H3</div><div class="ts-name">Board I</div></div>
+    <div class="ts-phase crisis"><div class="ts-num">H4</div><div class="ts-name">Crisis I</div></div>
+    <div class="ts-phase"><div class="ts-num">H5</div><div class="ts-name">Pivot</div></div>
+    <div class="ts-phase crisis"><div class="ts-num">H6</div><div class="ts-name">Crisis II</div></div>
+    <div class="ts-phase"><div class="ts-num">H7</div><div class="ts-name">Emergency</div></div>
+    <div class="ts-phase board"><div class="ts-num">H8</div><div class="ts-name">Board II</div></div>
+    <div class="ts-phase crisis"><div class="ts-num">H9</div><div class="ts-name">Crisis III</div></div>
+    <div class="ts-phase"><div class="ts-num">H10</div><div class="ts-name">Restructure</div></div>
+    <div class="ts-phase board"><div class="ts-num">H11</div><div class="ts-name">Final Board</div></div>
+  </div>
+  <p>The simulation runs across 12 hours of real time, compressed into three simulated fiscal years. Three Board Reviews (H3, H8, H11) are formal evaluation points. Three crisis events (H4, H6, H9) are injected by the facilitator. All other phases are working sessions.</p>
+
+  <h3>Rules of Play</h3>
+  <ul class="styled">
+    <li>You may only speak for your own function. The CEO may not answer for the CFO. The CHRO may not answer for the COO.</li>
+    <li>Budget negotiations happen in the open plenum only. No side deals. No private agreements before the group session.</li>
+    <li>All crisis response decisions must be <em>written and signed</em> by the responsible executive before the next phase begins.</li>
+    <li>The facilitator plays the Board at H3, H8, and H11 &mdash; and plays Granite Capital (Activist Investor) at H9.</li>
+    <li>You will be asked, individually, to account for your decisions. Prepare to defend your numbers, not your intentions.</li>
+  </ul>
+
+  <h3>What Good Performance Looks Like</h3>
+  <ul class="styled">
+    <li>Your team reaches a final EV of &#8377;22 Crore or above by H11.</li>
+    <li>Each Board Review shows progress against committed KPIs &mdash; or a credible explanation for deviation.</li>
+    <li>Cross-functional trade-offs are acknowledged, quantified, and accepted openly &mdash; not avoided.</li>
+    <li>Crisis responses are written within the time limit, signed by the responsible executive, and mathematically grounded.</li>
+    <li>The CHRO&rsquo;s Talent Health score ends above 65. Below 50 triggers a cascade that no team has recovered from.</li>
+  </ul>
+
+  <span class="eyebrow">Section 5</span>
+  <h2>Questions to Carry Into the Room</h2>
+  <hr class="crimson-rule">
+  <p>These are not rhetorical. You will be asked versions of them by the Board &mdash; and by each other.</p>
+  <ol class="styled">
+    <li>If you had to name the one decision your predecessor made that created the most damage, what would it be &mdash; and what would you do differently?</li>
+    <li>What is the one number your function controls that, if it moves in the wrong direction, will destroy the team&rsquo;s EV target? What is your plan to protect it?</li>
+    <li>Which of the other five roles do you depend on most? What do you need from them in the first two hours? What will you give them in return?</li>
+    <li>If the facilitator walks in at H4 and announces a competitor has undercut your flagship product by 28%, what is your immediate, unambiguous recommendation &mdash; before you have consulted anyone?</li>
+    <li>The CHRO is proposing to freeze the upskilling budget to save &#8377;4 Crore. The CPO says that decision will delay their roadmap by three months. Who is right &mdash; and how do you know?</li>
+  </ol>
+
+  <div class="start-block">
+    <span class="eyebrow">You Are Ready</span>
+    <h2 style="margin-top:8px;margin-bottom:16px">Begin the Simulation</h2>
+    <p style="color:var(--st);max-width:480px;margin:0 auto 28px">When you click below, you will enter the Iron Horizon simulation environment. The facilitator will assign your role and distribute your private role card.</p>
+    <a class="cta" href="iron-horizon-hbs.html">Launch Iron Horizon Simulation &rarr;</a>
+  </div>
+
+  <div class="doc-footer">
+    <span>Iron Horizon &mdash; Executive Strategy Simulation</span>
+    <span>Participant Pre-Read &middot; Sathiyaseelan Balasundaram &middot; SBM, CHRIST (Deemed to be University)</span>
+  </div>
+</div>
+</body>
+</html>

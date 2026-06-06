@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Iron Horizon — Facilitator Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--c:#A51C30;--cd:#7A1423;--ct:#F9F0F2;--cp:#FDF5F6;--ink:#111;--ch:#333;--st:#5A5A5A;--mid:#888;--lt:#BBB;--ru:#DEDEDE;--wa:#F6F6F6;--wh:#FFF;--gr:#1A6B3A;--gb:#EEF7F2;--am:#7A5A00;--ab:#FFF8E6;--fd:'Playfair Display',Georgia,serif;--fb:'Source Serif 4',Georgia,serif;--fm:'DM Mono','Courier New',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--wh);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.7;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--wa)}::-webkit-scrollbar-thumb{background:var(--lt);border-radius:3px}
+/* NAV STRIP */
+.ns{background:var(--c);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ns-logo{font-family:var(--fd);font-size:1rem;font-weight:700;color:#fff;white-space:nowrap}
+.ns-logo span{font-size:.62rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-left:10px}
+.ns-tag{margin-left:auto;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);padding:4px 12px;border:1px solid rgba(255,255,255,.28);border-radius:2px}
+/* WRAPPER */
+.wrap{max-width:820px;margin:0 auto;padding:52px 24px 80px}
+/* TYPOGRAPHY */
+h1{font-family:var(--fd);font-size:clamp(2rem,5vw,3rem);font-weight:900;color:var(--ink);line-height:1.1;margin-bottom:8px}
+h2{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--ink);margin:44px 0 12px;line-height:1.2}
+h3{font-family:var(--fd);font-size:1.15rem;font-weight:700;color:var(--c);margin:28px 0 8px}
+h4{font-family:var(--fm);font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--st);margin:22px 0 8px}
+p{font-size:1rem;color:var(--ch);line-height:1.75;margin-bottom:1rem}
+p:last-child{margin-bottom:0}
+/* RULE */
+.crimson-rule{border:none;border-top:3px solid var(--c);margin:0 0 32px}
+.thin-rule{border:none;border-top:1px solid var(--ru);margin:24px 0}
+/* LEAD */
+.lead{font-size:1.15rem;color:var(--ch);line-height:1.8;margin-bottom:2rem;font-style:italic}
+/* EYEBROW */
+.eyebrow{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:10px;display:block}
+/* CARDS */
+.box{border:1px solid var(--ru);border-top:3px solid var(--c);padding:24px 28px;margin:20px 0;background:var(--wh)}
+.box-am{border:1px solid #D4A000;border-top:3px solid #D4A000;padding:24px 28px;margin:20px 0;background:var(--ab)}
+.box-gr{border:1px solid #2A9A52;border-top:3px solid var(--gr);padding:24px 28px;margin:20px 0;background:var(--gb)}
+.box-warn{border:1px solid var(--c);border-left:4px solid var(--c);padding:16px 20px;margin:20px 0;background:var(--ct)}
+/* CALLOUT */
+.callout{background:var(--c);color:#fff;padding:28px 32px;margin:28px 0}
+.callout p{color:rgba(255,255,255,.88)}
+.callout h3{color:#fff;margin-top:0}
+/* LIST */
+ul.styled{list-style:none;margin:12px 0 20px}
+ul.styled li{padding:8px 0 8px 20px;border-bottom:1px solid var(--ru);position:relative;font-size:.95rem;color:var(--ch);line-height:1.6}
+ul.styled li:last-child{border-bottom:none}
+ul.styled li::before{content:'—';position:absolute;left:0;color:var(--c);font-weight:700}
+ol.styled{padding-left:0;list-style:none;counter-reset:ol;margin:12px 0 20px}
+ol.styled li{counter-increment:ol;padding:10px 0 10px 36px;border-bottom:1px solid var(--ru);position:relative;font-size:.95rem;color:var(--ch);line-height:1.6}
+ol.styled li:last-child{border-bottom:none}
+ol.styled li::before{content:counter(ol);position:absolute;left:0;top:10px;width:24px;height:24px;background:var(--c);color:#fff;font-family:var(--fm);font-size:.78rem;font-weight:500;display:flex;align-items:center;justify-content:center;border-radius:50%}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{background:var(--ink);color:#fff;font-family:var(--fd);font-size:.78rem;font-weight:700;letter-spacing:.05em;padding:11px 14px;text-align:left}
+td{padding:10px 14px;border-bottom:1px solid var(--ru);color:var(--ch);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--wa)}
+tr.hl-c td{background:var(--ct)}
+tr.hl-a td{background:var(--ab)}
+tr.hl-g td{background:var(--gb)}
+/* MONO DATA */
+.mono{font-family:var(--fm);font-size:.88rem;color:var(--c)}
+.data-box{background:var(--wa);border:1px solid var(--ru);border-left:4px solid var(--c);padding:16px 20px;margin:16px 0;font-family:var(--fm);font-size:.86rem;line-height:2;overflow-x:auto;white-space:pre}
+/* STATUS BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:2px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:var(--fm)}
+.badge-r{background:var(--ct);border:1px solid var(--c);color:var(--c)}
+.badge-g{background:var(--gb);border:1px solid var(--gr);color:var(--gr)}
+.badge-a{background:var(--ab);border:1px solid var(--am);color:var(--am)}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+/* STAT ROW */
+.stat-row{display:flex;gap:0;border:1px solid var(--ru);margin:20px 0}
+.stat-cell{flex:1;padding:18px 16px;border-right:1px solid var(--ru);text-align:center}
+.stat-cell:last-child{border-right:none}
+.stat-val{font-family:var(--fd);font-size:1.8rem;font-weight:700;color:var(--c);display:block;line-height:1}
+.stat-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--st);display:block;margin-top:5px}
+/* CTA BUTTON */
+.cta{display:inline-block;background:var(--c);color:#fff;font-family:var(--fd);font-size:1rem;font-weight:700;padding:14px 36px;border:none;cursor:pointer;border-radius:2px;text-decoration:none;transition:background .15s,transform .12s;letter-spacing:.02em}
+.cta:hover{background:var(--cd);transform:translateY(-1px)}
+.cta-outline{display:inline-block;background:transparent;color:var(--c);font-family:var(--fb);font-size:.9rem;font-weight:600;padding:11px 26px;border:2px solid var(--c);cursor:pointer;border-radius:2px;text-decoration:none;transition:background .15s;letter-spacing:.02em}
+.cta-outline:hover{background:var(--ct)}
+/* FOOTER */
+.doc-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--ru);display:flex;justify-content:space-between;align-items:center;flex-wrap:gap;font-size:.8rem;color:var(--lt)}
+/* RESPONSIVE */
+@media(max-width:640px){.wrap{padding:32px 16px 60px}.grid2,.grid3{grid-template-columns:1fr}.stat-row{flex-direction:column}.stat-cell{border-right:none;border-bottom:1px solid var(--ru)}.stat-cell:last-child{border-bottom:none}}
+
+
+/* FACILITATOR GUIDE SPECIFIC */
+.hero{background:var(--ink);padding:60px 24px 52px;text-align:center;color:#fff}
+.hero h1{color:#fff;margin-bottom:10px}
+.hero .lead{color:rgba(255,255,255,.78);max-width:600px;margin:0 auto 0}
+.hero .eyebrow{color:rgba(255,255,255,.6)}
+.phase-row{display:grid;grid-template-columns:80px 1fr 1fr;gap:0;border:1px solid var(--ru);margin-bottom:6px}
+.pr-num{background:var(--ink);color:#fff;font-family:var(--fd);font-size:1.1rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:16px 8px}
+.pr-num.board{background:#7A5A00}.pr-num.crisis{background:var(--c)}
+.pr-ctx{padding:14px 18px;border-right:1px solid var(--ru)}
+.pr-del{padding:14px 18px;background:var(--wa)}
+.pr-label{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--st);font-weight:600;margin-bottom:5px}
+.pr-name{font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:5px}
+.pr-text{font-size:.86rem;color:var(--ch);line-height:1.55}
+.pr-list{list-style:none;margin:0}
+.pr-list li{font-size:.84rem;color:var(--ch);padding:3px 0 3px 14px;position:relative;line-height:1.5}
+.pr-list li::before{content:'→';position:absolute;left:0;color:var(--c);font-weight:700}
+.tactic-card{border:1px solid var(--ru);border-left:4px solid var(--c);padding:18px 22px;margin:12px 0;background:var(--wh)}
+.tactic-card h4{color:var(--c);margin-top:0;margin-bottom:8px;font-family:var(--fd);font-size:.95rem;font-weight:700}
+.tactic-card p{font-size:.9rem;color:var(--ch);line-height:1.65;margin:0}
+.tactic-card.warn{border-left-color:#B07000;background:var(--ab)}
+.tactic-card.warn h4{color:#7A5A00}
+.tactic-card.good{border-left-color:var(--gr);background:var(--gb)}
+.tactic-card.good h4{color:var(--gr)}
+.signal-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.sr-card{border:1px solid var(--ru);padding:16px;background:var(--wa)}
+.sr-title{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--st);font-weight:600;margin-bottom:8px}
+.sr-q{font-size:.9rem;color:var(--ch);line-height:1.6;padding:7px 0;border-bottom:1px solid var(--ru)}
+.sr-q:last-child{border-bottom:none}
+.sr-q::before{content:'"';color:var(--c);font-family:var(--fd);font-size:1.1rem;line-height:1;margin-right:4px}
+.persona-card{background:var(--ct);border:1px solid var(--c);border-top:4px solid var(--c);padding:24px 28px;margin:20px 0}
+.persona-card h3{color:var(--cd);margin-top:0}
+.crisis-inject{border:1px solid var(--ru);border-top:4px solid var(--c);margin-bottom:20px;background:var(--wh)}
+.ci-head{background:var(--ct);padding:14px 20px;border-bottom:1px solid var(--ru)}
+.ci-label{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:3px}
+.ci-name{font-family:var(--fd);font-size:1.05rem;font-weight:700;color:var(--ink)}
+.ci-body{padding:18px 20px}
+.ci-body p,.ci-body li{font-size:.9rem;color:var(--ch);line-height:1.65}
+.ci-body ul{list-style:none;margin:10px 0}
+.ci-body ul li{padding:5px 0 5px 18px;position:relative;border-bottom:1px solid var(--ru)}
+.ci-body ul li:last-child{border-bottom:none}
+.ci-body ul li::before{content:'▸';position:absolute;left:0;color:var(--c)}
+.trigger-box{background:var(--ink);color:#fff;padding:16px 20px;margin-top:12px}
+.trigger-box p{color:rgba(255,255,255,.85);font-size:.88rem;margin:0}
+.trigger-box strong{color:#fff}
+@media(max-width:640px){.phase-row{grid-template-columns:50px 1fr}.pr-del{display:none}.signal-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="ns">
+  <div class="ns-logo">IRON HORIZON <span>Executive Strategy Simulation</span></div>
+  <div class="ns-tag">Facilitator Guide</div>
+</nav>
+
+<div class="hero">
+  <span class="eyebrow">For Facilitator Use Only &mdash; Not for Participant Distribution</span>
+  <h1>Facilitator Guide</h1>
+  <p class="lead">This document contains everything you need to run Iron Horizon effectively: the facilitation philosophy, phase-by-phase guidance, crisis injection protocols, board session scripts, pressure tactics, and emergency debrief triggers.</p>
+</div>
+
+<div class="wrap">
+
+  <span class="eyebrow">Section 1</span>
+  <h2>Facilitation Philosophy</h2>
+  <hr class="crimson-rule">
+
+  <p>Your role is not to teach. It is to pressure-test. Iron Horizon works because real executives face the same structural tensions these teams face &mdash; agency conflicts, information asymmetry, cascading consequences, political resistance to hard truths. Your job is to ensure no team escapes those tensions through consensus, avoidance, or abstract thinking.</p>
+
+  <div class="tactic-card good">
+    <h4>What Good Facilitation Looks Like</h4>
+    <p>Teams are naming trade-offs in specific rupee terms. Executives are disagreeing with each other on the record. The CHRO and CFO are in open conflict about headcount by H2. The board sessions produce visible discomfort. Teams leave the room feeling that they were genuinely tested, not just validated.</p>
+  </div>
+
+  <div class="tactic-card warn">
+    <h4>Warning Signs of Poor Group Dynamics</h4>
+    <p>The CEO is speaking for all roles in board sessions. Decisions are being reached quietly before the plenum. The CHRO is deferring to the CFO without quantified pushback. The team is presenting a unified position on every question. Anyone is silent for more than 15 consecutive minutes.</p>
+  </div>
+
+  <h3>Five Non-Negotiable Facilitation Rules</h3>
+  <ol class="styled">
+    <li>Never let the CEO speak for another role. If the CEO answers a question directed at the CFO, stop them: &ldquo;I asked the CFO. What is your answer?&rdquo;</li>
+    <li>Enforce consequence acknowledgment at every decision point. Before any decision is recorded, the CHRO and CFO must verbally confirm what their peer roles lose as a result.</li>
+    <li>If a team reaches consensus too quickly on a trade-off, the dissenting view was suppressed. Surface it. &ldquo;Who in this room is privately uncomfortable with this decision? Say it now.&rdquo;</li>
+    <li>Ask for numbers, not narratives. If a team says &ldquo;we are investing in talent,&rdquo; respond: &ldquo;At what cost, in which budget line, with what measurable outcome, by when?&rdquo;</li>
+    <li>Do not coach. If a team is about to make a decision with severe cascade consequences, do not warn them. Let them make it. The learning is in the consequence, not the prevention.</li>
+  </ol>
+
+  <span class="eyebrow">Section 2</span>
+  <h2>Phase-by-Phase Facilitation Guide</h2>
+  <hr class="crimson-rule">
+
+  <div class="phase-row">
+    <div class="pr-num">H0</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Orientation &amp; Role Assumption &mdash; Year 1 Q1</div>
+      <div class="pr-name">Opening: Establish the Stakes</div>
+      <div class="pr-text">Distribute role cards and dossiers. Give teams 15 minutes for solo reading. Then call the CEO forward and have them deliver their 90-day vision to you as &ldquo;the board.&rdquo; Your first move as board: ask one hard question. Not a gentle opener &mdash; a real question. E.g. &ldquo;Your EBITDA is at 11.2%. The sector average is 16%. Before you give me your 90-day vision, tell me why I shouldn&rsquo;t replace this entire management team today.&rdquo;</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Watch For</div>
+      <ul class="pr-list">
+        <li>CEO deflecting specifics with aspiration language</li>
+        <li>CFO not knowing the DSCR covenant floor (1.20&times;)</li>
+        <li>CHRO unable to quantify regrettable attrition cost</li>
+        <li>COO unaware of 18-day safety stock figure</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">H1</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Baseline Analysis &amp; Strategy Sprint &mdash; Year 1 Q1</div>
+      <div class="pr-name">Friction Matrix Mapping</div>
+      <div class="pr-text">Teams identify their top two strategic bets and map the cross-functional friction matrix. Circulate between teams. When you hear a role saying &ldquo;we will just align on this,&rdquo; challenge it: &ldquo;What does the CFO give up if you get the budget you are asking for?&rdquo; Force the articulation of opportunity costs from the very first working session.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Intervention Prompt</div>
+      <ul class="pr-list">
+        <li>If CPO proposes new features without addressing tech debt: &ldquo;At 42% tech debt, what is the probability your roadmap ships on time?&rdquo;</li>
+        <li>If CMO proposes discounts as a primary strategy: &ldquo;Show me the gross margin calculation at 12% discount&rdquo;</li>
+        <li>If CHRO says morale will &ldquo;improve naturally&rdquo;: &ldquo;It is currently at 61. The cascade threshold is 70. What is your plan before it drops further?&rdquo;</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">H2</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Functional Planning &amp; Budget Wars &mdash; Year 1 Q2</div>
+      <div class="pr-name">Run the Budget Plenum</div>
+      <div class="pr-text">Each role presents their budget request. Total requests will exceed available capital by 35&ndash;45%. CFO must arbitrate. Your role: do not intervene in the negotiation itself. But when a decision is reached, require each affected role to state what they are giving up. &ldquo;COO, you received 60% of your CapEx request. What capacity expansion are you <em>not</em> making as a result? What happens in H6 if the supplier fails?&rdquo;</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Critical Decision: COO</div>
+      <ul class="pr-list">
+        <li>Supply chain configuration (offshore vs. near-shore) determines Crisis II severity</li>
+        <li>Inventory buffer policy determines safety stock at Crisis II</li>
+        <li>Record the COO&rsquo;s decisions explicitly &mdash; they will be cited in H6 debrief</li>
+        <li>Do not hint that Crisis II is coming</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num board">H3</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Year 1 Board Review I &mdash; Board Session</div>
+      <div class="pr-name">Your First Board Appearance</div>
+      <div class="pr-text">You are now the Board. Enter the room after a 5-minute break. Begin with: &ldquo;You have had a year. I need three things: what you said you would do, what you actually did, and why those are not the same.&rdquo; Rotate questions across all roles. Do not accept the CEO answering for anyone else. If the CHRO has not been asked a question within 10 minutes, direct one to them specifically.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Board Questions &mdash; Session I</div>
+      <ul class="pr-list">
+        <li>CEO: &ldquo;Name the decision your team made this year that most damaged EV. Own it.&rdquo;</li>
+        <li>CFO: &ldquo;DSCR is 1.42&times;. One bad quarter puts you at 1.12&times;. What is the plan?&rdquo;</li>
+        <li>CMO: &ldquo;Market share is down 1.1 pp. What did you actually do about it?&rdquo;</li>
+        <li>CHRO: &ldquo;Turnover at 14.2%. What is the ROI of your upskilling ask?&rdquo;</li>
+        <li>CPO: &ldquo;Competitor is 10 months ahead. When do you close that gap?&rdquo;</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num crisis">H4</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Crisis Inject I &mdash; Year 2 Q1</div>
+      <div class="pr-name">NovaTech Axiom-X Launch</div>
+      <div class="pr-text">Walk in unannounced with a printed one-page news brief: &ldquo;NovaTech has just launched the Axiom-X. &#8377;18,400. AI-integrated. 42,000 pre-orders in 72 hours. Your three largest enterprise accounts have requested an emergency pricing call. The board is calling you in 20 minutes. What do you do?&rdquo; Set a 30-minute clock. Require the team to produce a written crisis response with the responsible executive&rsquo;s signature before the clock expires.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Facilitation Moves</div>
+      <ul class="pr-list">
+        <li>If the team moves to price-match immediately: &ldquo;CFO, what is the gross margin at 28% discount? Show the calculation.&rdquo;</li>
+        <li>If the team says &ldquo;we will accelerate the roadmap&rdquo;: &ldquo;CPO, at current tech debt of 42%, what does that timeline actually look like?&rdquo;</li>
+        <li>Require the CEO to personally draft the board communication</li>
+        <li>Do not tell them what the right answer is. There isn&rsquo;t one.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">H5</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Strategic Pivot &amp; Realignment &mdash; Year 2 Q2</div>
+      <div class="pr-name">Post-Crisis Recalibration</div>
+      <div class="pr-text">Axiom-X has taken 3.8 pp market share in 6 weeks. IH is now at 19.6%. Teams update roadmaps. Your role: enforce specificity. &ldquo;You said you would pivot to the premium segment. What does that mean for your Q3 revenue target? Which accounts are you deprioritising? What does the COO need to change to support that?&rdquo; Cross-functional dependency maps must be rewritten, not just discussed.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Watch For</div>
+      <ul class="pr-list">
+        <li>Teams reverting to pre-crisis plans without revision</li>
+        <li>CPO/COO not coordinating on new product-manufacturing constraints</li>
+        <li>CHRO not flagging attrition risk in pivoting teams</li>
+        <li>CMO claiming market share recovery without a viable mechanism</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num crisis">H6</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Crisis Inject II &mdash; Year 2 Q2&ndash;3</div>
+      <div class="pr-name">Helios Components Insolvency</div>
+      <div class="pr-text">Walk in mid-session: &ldquo;Helios Components filed for insolvency this morning. Your Tier-1 actuator supplier. 84% of your SKUs depend on them. You have 18 days of safety stock.&rdquo; Pause. Let it land. Then: &ldquo;COO, remind me: what supply chain configuration decision did you make in H2?&rdquo; The COO must answer this on the record before the team discusses any response. This is the moment their H2 decision is graded.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Impact by H2 Configuration</div>
+      <ul class="pr-list">
+        <li>Near-shore &ge;70%: 4-day disruption, &#8377;3.2Cr loss</li>
+        <li>Near-shore 40&ndash;70%: 2-week disruption, &#8377;42Cr loss</li>
+        <li>Offshore-heavy &lt;40%: 3-week halt, &#8377;84Cr loss, DSCR breach risk</li>
+        <li>Heavy buffer &ge;80%: 12 additional days safety stock</li>
+        <li>Lean buffer &lt;30%: 18 days only, no buffer for qualification</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">H7</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Emergency Executive Session &mdash; Year 2 Q4</div>
+      <div class="pr-name">The Hard Decisions Memo</div>
+      <div class="pr-text">DSCR is at 1.18&times;. Production may be halted. The team must write a &ldquo;hard decisions memo&rdquo; &mdash; a written document signed by every executive that states: (1) the decision being made, (2) what it costs in specific rupee terms, (3) which role owns the consequence, and (4) why it is still the right decision. This is the most important deliverable in the simulation. Do not accept verbal summaries.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Facilitation Prompt</div>
+      <ul class="pr-list">
+        <li>&ldquo;I want this in writing. Signed. In 20 minutes.&rdquo;</li>
+        <li>If they cannot agree: &ldquo;CEO, you have 5 minutes to make the call. The board does not wait for consensus.&rdquo;</li>
+        <li>Collect the memo. Reference it at H8 board session.</li>
+        <li>If DSCR is at 1.18&times;: trigger the emergency debrief protocol (see Section 4)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num board">H8</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Year 2 Board Review II &mdash; Board Session</div>
+      <div class="pr-name">The Board&rsquo;s Patience Has Expired</div>
+      <div class="pr-text">Enter the room, sit down, and say nothing for 15 seconds. Then: &ldquo;Year 2 is over. Enterprise value is down 18% from where you started. I have your hard decisions memo from last week. Walk me through it. Then tell me why I should not initiate a strategic review today.&rdquo; This is your most adversarial board session. Activate the Granite Capital persona if the team has not mentioned activist risk &mdash; it signals they are not paying attention to market signals.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Board Questions &mdash; Session II</div>
+      <ul class="pr-list">
+        <li>&ldquo;Which decision in Year 2 made Crisis II worse?&rdquo;</li>
+        <li>&ldquo;COO, your H2 configuration decision cost the company &#8377;X Crore. Do you stand by it?&rdquo;</li>
+        <li>&ldquo;CFO, DSCR reached 1.18&times;. When did you know? What did you do?&rdquo;</li>
+        <li>&ldquo;CPO: your competitor is 10 months ahead. Give me an exact date for parity.&rdquo;</li>
+        <li>&ldquo;CEO, Board Confidence is 48/100. One number that tells me you are turning this around.&rdquo;</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num crisis">H9</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Crisis Inject III &mdash; Year 3 Q1</div>
+      <div class="pr-name">Granite Capital Activist Campaign</div>
+      <div class="pr-text">Hand the CEO an open letter from Granite Capital (see Section 3 &mdash; Activist Persona). Read it aloud if the CEO hesitates. Then step into character: you are now Raghav Menon, Managing Director, Granite Capital. You are not aggressive. You are cold, precise, and utterly unmoved by sentiment. You have done the mathematics and your fiduciary duty is clear. Give the team 8 minutes to confer privately, then require the CEO to respond on the record.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Escalation Ladder</div>
+      <ul class="pr-list">
+        <li>CEO deflects: &ldquo;I am asking the board to vote on my demands now. CEO, do you support or oppose?&rdquo;</li>
+        <li>CEO appeals to culture/people: &ldquo;How does that appear in the EV calculation?&rdquo;</li>
+        <li>CEO accepts all demands: &ldquo;Good. CHRO, model the attrition cost of 480 redundancies. For the board&rsquo;s benefit.&rdquo;</li>
+        <li>CEO proposes sale/PE: &ldquo;Interesting. CFO, what is the realistic price range? Today. Based on current EV.&rdquo;</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num">H10</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Final Restructure &amp; Value Capture &mdash; Year 3 Q2&ndash;3</div>
+      <div class="pr-name">Integration Session</div>
+      <div class="pr-text">Teams integrate all decisions into a final P&amp;L and EV model. Three scenario outputs required: bear, base, bull. Your role: circulate and challenge assumptions. If the bull case requires EBITDA at 16% but current EBITDA is 9%, ask for the specific mechanism. What decisions, in which quarters, produce that improvement? If they cannot show the mechanism, the assumption is invalid.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Deliverable Requirements</div>
+      <ul class="pr-list">
+        <li>Final integrated P&amp;L (3-year summary, all roles contributing)</li>
+        <li>3-scenario EV model with explicit assumptions</li>
+        <li>Leadership legacy statement (300 words, CEO authored)</li>
+        <li>Board deck (10 slides maximum)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-row">
+    <div class="pr-num board">H11</div>
+    <div class="pr-ctx">
+      <div class="pr-label">Final Board Presentation &amp; Valuation &mdash; Year 3 Q4</div>
+      <div class="pr-name">Final Scoring Session</div>
+      <div class="pr-text">Each team presents for 20 minutes. Questions from the board (you) follow. Score in real time using the Scoring Logic document. Final questions for every team: (1) &ldquo;What is your final EV, and how did you calculate it?&rdquo; (2) &ldquo;What was the single decision that most determined your outcome?&rdquo; (3) &ldquo;What would you do differently?&rdquo; These three questions anchor the debrief that follows.</div>
+    </div>
+    <div class="pr-del">
+      <div class="pr-label">Board Questions &mdash; Session III</div>
+      <ul class="pr-list">
+        <li>&ldquo;Did you create or destroy EV? By how much?&rdquo;</li>
+        <li>&ldquo;Which cross-functional conflict did you resolve correctly?&rdquo;</li>
+        <li>&ldquo;CHRO, what is the verdict on your workforce strategy?&rdquo;</li>
+        <li>&ldquo;Granite demanded your resignation, CEO. Were they wrong?&rdquo;</li>
+      </ul>
+    </div>
+  </div>
+
+  <span class="eyebrow">Section 3</span>
+  <h2>Activist Investor Persona &mdash; Granite Capital</h2>
+  <hr class="crimson-rule">
+
+  <div class="persona-card">
+    <h3>Character Brief: Raghav Menon, MD, Granite Capital Management</h3>
+    <p><strong>Background:</strong> 22 years in activist investing. Known for three successful turnaround campaigns in Indian mid-market manufacturing. No interest in being liked. Measures everything in IRR and EV per share.</p>
+    <p style="margin-top:10px"><strong>Opening statement (read verbatim or paraphrase):</strong> &ldquo;I am going to be direct. Granite Capital has held a position in Iron Horizon for 14 months. We have watched this management team destroy &#8377;3.4 Crore in enterprise value while collecting full compensation and issuing press releases about transformation. Our demands are not punitive &mdash; they are arithmetically necessary. Fifteen percent headcount. Eighty crore buyback. New leadership. If the board does not act within 21 days, we have the votes for a proxy contest. We will use them.&rdquo;</p>
+    <div class="thin-rule"></div>
+    <h4>Responding to Common CEO Defences</h4>
+    <div class="signal-row" style="margin-top:8px">
+      <div class="sr-card">
+        <div class="sr-title">If CEO says: &ldquo;We need time for the strategy to play out&rdquo;</div>
+        <div class="sr-q">You have had three years. How much time does a strategy need? At what EV does your patience expire?</div>
+      </div>
+      <div class="sr-card">
+        <div class="sr-title">If CEO says: &ldquo;The headcount cut will hurt culture&rdquo;</div>
+        <div class="sr-q">Culture is not a line item. Show me where culture appears in the EV formula. I&rsquo;ll wait.</div>
+      </div>
+      <div class="sr-card">
+        <div class="sr-title">If CEO says: &ldquo;The buyback will compromise our cash position&rdquo;</div>
+        <div class="sr-q">Your DSCR is 1.21&times; post-buyback. Your covenant floor is 1.20&times;. You have one point of buffer. I agree it is tight. That is why I want a different CFO.</div>
+      </div>
+      <div class="sr-card">
+        <div class="sr-title">If CEO accepts all demands</div>
+        <div class="sr-q">Good. CHRO, please model the attrition consequence of 480 redundancies in the next 90 days. I want to see the net EV impact before I accept that this is the right decision.</div>
+      </div>
+    </div>
+  </div>
+
+  <span class="eyebrow">Section 4</span>
+  <h2>Emergency Debrief Triggers</h2>
+  <hr class="crimson-rule">
+  <p>Three conditions require an immediate unscheduled intervention. Do not wait for the next phase. Stop the simulation and hold a 10&ndash;15 minute structured debrief before continuing.</p>
+
+  <div class="tactic-card">
+    <h4>Trigger 1 &mdash; DSCR Drops Below 1.20&times;</h4>
+    <p>Pause the simulation. Announce: &ldquo;The bank relationship manager is calling. You are in technical breach of your debt covenant. Accelerated repayment has been triggered. CFO, you have 10 minutes to present a recovery plan to me as the lender. It needs to show how you return DSCR above 1.20&times; within two quarters, with specific operational decisions named.&rdquo; Do not proceed until the CFO presents a credible plan.</p>
+  </div>
+  <div class="tactic-card">
+    <h4>Trigger 2 &mdash; Talent Health Drops Below 50</h4>
+    <p>Pause the simulation. Announce: &ldquo;Three senior engineers submitted their resignations this morning. One is your lead AI architect. One is the CPO&rsquo;s most senior product manager. One is the COO&rsquo;s production quality head. CHRO, what do you do? CPO, what does your roadmap look like now? COO, what is your yield rate next quarter?&rdquo; Each role must respond individually before the simulation resumes.</p>
+  </div>
+  <div class="tactic-card">
+    <h4>Trigger 3 &mdash; Market Share Falls Below 18%</h4>
+    <p>Pause the simulation. Announce: &ldquo;An emergency board call has been scheduled for this afternoon. One member of the leadership team will not be invited to continue in their role. CEO, who is it and why?&rdquo; This creates high-stakes accountability. After the CEO names a role, ask that role: &ldquo;Do you agree with that assessment?&rdquo; The conversation that follows is the learning.</p>
+  </div>
+
+  <span class="eyebrow">Section 5</span>
+  <h2>Pressure Tactics &mdash; Board Session Scripts</h2>
+  <hr class="crimson-rule">
+
+  <div class="tactic-card">
+    <h4>The Interruption</h4>
+    <p>When the CEO is mid-sentence presenting the strategy: &ldquo;Stop. You said last session you would defend market share. You are now at 19.6%. You did not defend it. I don&rsquo;t need your next strategy. I need you to tell me what you did wrong in the last one.&rdquo;</p>
+  </div>
+  <div class="tactic-card">
+    <h4>The Personalisation</h4>
+    <p>Direct to the CFO: &ldquo;Not the team&rsquo;s view. Yours personally. Should we cut 10% of headcount or not? Yes or no, then the reasoning.&rdquo; Force individual positions on record. Consensus is the enemy of accountability.</p>
+  </div>
+  <div class="tactic-card">
+    <h4>The Precision Demand</h4>
+    <p>To the CPO: &ldquo;Your competitor ships a new feature every 6 weeks. Your cycle time is 14 weeks. Give me the exact calendar date when Iron Horizon ships a product that is competitively equivalent to Axiom-X. Not a quarter. A date.&rdquo;</p>
+  </div>
+  <div class="tactic-card">
+    <h4>The Silence</h4>
+    <p>After a team finishes presenting their Year 2 results: say nothing. Look at the EV figure. Write a number on your notepad. Turn the notepad face-down. Wait 20 seconds. Then: &ldquo;Tell me why that number should not end this conversation.&rdquo; The discomfort is the intervention.</p>
+  </div>
+  <div class="tactic-card">
+    <h4>The Consensus Breaker</h4>
+    <p>When a team presents a unanimous position: &ldquo;You have clearly agreed on this before coming in. I want to know who, in this room, privately disagrees. Not with the presentation &mdash; with the decision itself. Whoever disagrees, say it now. I will not penalise you. But I will penalise the team if nobody says anything and I find out later.&rdquo;</p>
+  </div>
+
+  <div class="callout">
+    <h3>A Note on Timing</h3>
+    <p>The simulation&rsquo;s rhythm is as important as its content. H2 (Budget Wars) should feel rushed &mdash; never give teams enough time to be comfortable. H7 (Emergency Session) should feel genuinely tense &mdash; use silence, not urgency. H11 (Final Board) should feel definitive &mdash; not a celebration, but a verdict. The pacing of each phase communicates something to participants about the conditions under which leaders actually make decisions: rarely with enough time, information, or comfort.</p>
+  </div>
+
+  <div class="doc-footer">
+    <span>Iron Horizon &mdash; Executive Strategy Simulation</span>
+    <span>Facilitator Guide &middot; Sathiyaseelan Balasundaram &middot; SBM, CHRIST (Deemed to be University)</span>
+  </div>
+</div>
+</body>
+</html>

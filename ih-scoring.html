@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Iron Horizon — Scoring Logic</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--c:#A51C30;--cd:#7A1423;--ct:#F9F0F2;--cp:#FDF5F6;--ink:#111;--ch:#333;--st:#5A5A5A;--mid:#888;--lt:#BBB;--ru:#DEDEDE;--wa:#F6F6F6;--wh:#FFF;--gr:#1A6B3A;--gb:#EEF7F2;--am:#7A5A00;--ab:#FFF8E6;--fd:'Playfair Display',Georgia,serif;--fb:'Source Serif 4',Georgia,serif;--fm:'DM Mono','Courier New',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--wh);color:var(--ink);font-family:var(--fb);font-size:1rem;line-height:1.7;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--wa)}::-webkit-scrollbar-thumb{background:var(--lt);border-radius:3px}
+/* NAV STRIP */
+.ns{background:var(--c);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ns-logo{font-family:var(--fd);font-size:1rem;font-weight:700;color:#fff;white-space:nowrap}
+.ns-logo span{font-size:.62rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-left:10px}
+.ns-tag{margin-left:auto;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);padding:4px 12px;border:1px solid rgba(255,255,255,.28);border-radius:2px}
+/* WRAPPER */
+.wrap{max-width:820px;margin:0 auto;padding:52px 24px 80px}
+/* TYPOGRAPHY */
+h1{font-family:var(--fd);font-size:clamp(2rem,5vw,3rem);font-weight:900;color:var(--ink);line-height:1.1;margin-bottom:8px}
+h2{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--ink);margin:44px 0 12px;line-height:1.2}
+h3{font-family:var(--fd);font-size:1.15rem;font-weight:700;color:var(--c);margin:28px 0 8px}
+h4{font-family:var(--fm);font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--st);margin:22px 0 8px}
+p{font-size:1rem;color:var(--ch);line-height:1.75;margin-bottom:1rem}
+p:last-child{margin-bottom:0}
+/* RULE */
+.crimson-rule{border:none;border-top:3px solid var(--c);margin:0 0 32px}
+.thin-rule{border:none;border-top:1px solid var(--ru);margin:24px 0}
+/* LEAD */
+.lead{font-size:1.15rem;color:var(--ch);line-height:1.8;margin-bottom:2rem;font-style:italic}
+/* EYEBROW */
+.eyebrow{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--c);font-weight:700;margin-bottom:10px;display:block}
+/* CARDS */
+.box{border:1px solid var(--ru);border-top:3px solid var(--c);padding:24px 28px;margin:20px 0;background:var(--wh)}
+.box-am{border:1px solid #D4A000;border-top:3px solid #D4A000;padding:24px 28px;margin:20px 0;background:var(--ab)}
+.box-gr{border:1px solid #2A9A52;border-top:3px solid var(--gr);padding:24px 28px;margin:20px 0;background:var(--gb)}
+.box-warn{border:1px solid var(--c);border-left:4px solid var(--c);padding:16px 20px;margin:20px 0;background:var(--ct)}
+/* CALLOUT */
+.callout{background:var(--c);color:#fff;padding:28px 32px;margin:28px 0}
+.callout p{color:rgba(255,255,255,.88)}
+.callout h3{color:#fff;margin-top:0}
+/* LIST */
+ul.styled{list-style:none;margin:12px 0 20px}
+ul.styled li{padding:8px 0 8px 20px;border-bottom:1px solid var(--ru);position:relative;font-size:.95rem;color:var(--ch);line-height:1.6}
+ul.styled li:last-child{border-bottom:none}
+ul.styled li::before{content:'—';position:absolute;left:0;color:var(--c);font-weight:700}
+ol.styled{padding-left:0;list-style:none;counter-reset:ol;margin:12px 0 20px}
+ol.styled li{counter-increment:ol;padding:10px 0 10px 36px;border-bottom:1px solid var(--ru);position:relative;font-size:.95rem;color:var(--ch);line-height:1.6}
+ol.styled li:last-child{border-bottom:none}
+ol.styled li::before{content:counter(ol);position:absolute;left:0;top:10px;width:24px;height:24px;background:var(--c);color:#fff;font-family:var(--fm);font-size:.78rem;font-weight:500;display:flex;align-items:center;justify-content:center;border-radius:50%}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{background:var(--ink);color:#fff;font-family:var(--fd);font-size:.78rem;font-weight:700;letter-spacing:.05em;padding:11px 14px;text-align:left}
+td{padding:10px 14px;border-bottom:1px solid var(--ru);color:var(--ch);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--wa)}
+tr.hl-c td{background:var(--ct)}
+tr.hl-a td{background:var(--ab)}
+tr.hl-g td{background:var(--gb)}
+/* MONO DATA */
+.mono{font-family:var(--fm);font-size:.88rem;color:var(--c)}
+.data-box{background:var(--wa);border:1px solid var(--ru);border-left:4px solid var(--c);padding:16px 20px;margin:16px 0;font-family:var(--fm);font-size:.86rem;line-height:2;overflow-x:auto;white-space:pre}
+/* STATUS BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:2px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:var(--fm)}
+.badge-r{background:var(--ct);border:1px solid var(--c);color:var(--c)}
+.badge-g{background:var(--gb);border:1px solid var(--gr);color:var(--gr)}
+.badge-a{background:var(--ab);border:1px solid var(--am);color:var(--am)}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+/* STAT ROW */
+.stat-row{display:flex;gap:0;border:1px solid var(--ru);margin:20px 0}
+.stat-cell{flex:1;padding:18px 16px;border-right:1px solid var(--ru);text-align:center}
+.stat-cell:last-child{border-right:none}
+.stat-val{font-family:var(--fd);font-size:1.8rem;font-weight:700;color:var(--c);display:block;line-height:1}
+.stat-lbl{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--st);display:block;margin-top:5px}
+/* CTA BUTTON */
+.cta{display:inline-block;background:var(--c);color:#fff;font-family:var(--fd);font-size:1rem;font-weight:700;padding:14px 36px;border:none;cursor:pointer;border-radius:2px;text-decoration:none;transition:background .15s,transform .12s;letter-spacing:.02em}
+.cta:hover{background:var(--cd);transform:translateY(-1px)}
+.cta-outline{display:inline-block;background:transparent;color:var(--c);font-family:var(--fb);font-size:.9rem;font-weight:600;padding:11px 26px;border:2px solid var(--c);cursor:pointer;border-radius:2px;text-decoration:none;transition:background .15s;letter-spacing:.02em}
+.cta-outline:hover{background:var(--ct)}
+/* FOOTER */
+.doc-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--ru);display:flex;justify-content:space-between;align-items:center;flex-wrap:gap;font-size:.8rem;color:var(--lt)}
+/* RESPONSIVE */
+@media(max-width:640px){.wrap{padding:32px 16px 60px}.grid2,.grid3{grid-template-columns:1fr}.stat-row{flex-direction:column}.stat-cell{border-right:none;border-bottom:1px solid var(--ru)}.stat-cell:last-child{border-bottom:none}}
+
+
+/* SCORING SPECIFIC */
+.hero{background:var(--ink);padding:56px 24px 48px;text-align:center;color:#fff}
+.hero h1{color:#fff;margin-bottom:10px}
+.hero .lead{color:rgba(255,255,255,.78);max-width:580px;margin:0 auto}
+.hero .eyebrow{color:rgba(255,255,255,.6)}
+.score-formula{background:var(--wa);border:1px solid var(--ru);border-left:4px solid var(--c);padding:20px 24px;margin:20px 0;font-family:var(--fm);font-size:.9rem;line-height:2.1;overflow-x:auto;white-space:pre}
+.role-score-card{border:1px solid var(--ru);margin-bottom:16px;overflow:hidden}
+.rsc-head{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.rsc-head.ceo{background:var(--c)}.rsc-head.cfo{background:#1A5C36}.rsc-head.cmo{background:#1A3A6B}
+.rsc-head.coo{background:#4A2060}.rsc-head.cpo{background:#8A4A00}.rsc-head.chro{background:#7A1423}
+.rsc-title{font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#fff}
+.rsc-weight{font-family:var(--fm);font-size:.78rem;color:rgba(255,255,255,.82);background:rgba(255,255,255,.15);padding:3px 10px;border-radius:2px}
+.rsc-body{padding:0}
+.kpi-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--ru)}
+.kpi-row:last-child{border-bottom:none}
+.kpi-row.header{background:var(--wa)}
+.kpi-cell{padding:10px 14px;font-size:.84rem;color:var(--ch);border-right:1px solid var(--ru)}
+.kpi-cell:last-child{border-right:none}
+.kpi-cell.header{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--st);font-weight:600}
+.kpi-metric{font-weight:600;color:var(--ink)}
+.score-val{font-family:var(--fm);font-size:.88rem;font-weight:500}
+.s5{color:var(--gr)}.s4{color:#1A6B3A}.s3{color:#7A5A00}.s2{color:var(--c)}.s1{color:var(--cd)}
+.ev-calc-block{background:var(--wh);border:1px solid var(--ru);border-top:4px solid var(--c);margin:20px 0}
+.ecb-head{background:var(--wa);padding:14px 20px;border-bottom:1px solid var(--ru);font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--ink)}
+.ecb-head::before{content:'◆';color:var(--c);margin-right:8px;font-size:.65rem}
+.ecb-body{padding:20px}
+.ev-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ru)}
+.ev-row:last-child{border-bottom:none;padding-bottom:0}
+.ev-label{font-size:.9rem;color:var(--ch)}
+.ev-formula{font-family:var(--fm);font-size:.82rem;color:var(--st)}
+.ev-value{font-family:var(--fd);font-size:1.2rem;font-weight:700;color:var(--ink);text-align:right;min-width:110px}
+.ev-value.pos{color:var(--gr)}.ev-value.neg{color:var(--c)}
+.ev-total{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;background:var(--wa);border-top:2px solid var(--c);margin-top:4px}
+.ev-total-label{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--ink)}
+.ev-total-value{font-family:var(--fd);font-size:1.8rem;font-weight:700;color:var(--c)}
+.rubric-row{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:0;border-bottom:1px solid var(--ru)}
+.rubric-row:last-child{border-bottom:none}
+.rubric-cell{padding:10px 12px;font-size:.82rem;color:var(--ch);border-right:1px solid var(--ru);vertical-align:top}
+.rubric-cell:last-child{border-right:none}
+.rubric-cell.rh{background:var(--ink);color:#fff;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.rubric-cell.rc{background:var(--wa);font-weight:600;color:var(--ink)}
+.courage-box{background:var(--gb);border:1px solid #2A9A52;border-left:4px solid var(--gr);padding:20px 24px;margin:20px 0}
+.courage-box h3{color:var(--gr);margin-top:0}
+.penalty-box{background:var(--ct);border:1px solid var(--c);border-left:4px solid var(--c);padding:20px 24px;margin:16px 0}
+.penalty-box h3{color:var(--cd);margin-top:0}
+.cascade-table{margin:16px 0}
+@media(max-width:640px){
+  .kpi-row{grid-template-columns:1fr 1fr}.rubric-row{grid-template-columns:1fr 1fr}
+  .kpi-cell.header:nth-child(n+3),.kpi-cell:nth-child(n+3){display:none}
+}
+</style>
+</head>
+<body>
+<nav class="ns">
+  <div class="ns-logo">IRON HORIZON <span>Executive Strategy Simulation</span></div>
+  <div class="ns-tag">Scoring Logic</div>
+</nav>
+
+<div class="hero">
+  <span class="eyebrow">For Facilitator Use &mdash; Scoring Reference Document</span>
+  <h1>Scoring Logic &amp; Rubric</h1>
+  <p class="lead">The complete scoring architecture for Iron Horizon: role KPI rubrics, the Enterprise Value formula, cascade adjustments, bonus premiums, and penalty conditions.</p>
+</div>
+
+<div class="wrap">
+
+  <span class="eyebrow">Section 1</span>
+  <h2>Scoring Architecture Overview</h2>
+  <hr class="crimson-rule">
+
+  <p>Iron Horizon uses a two-track scoring system. The <strong>primary score</strong> is Enterprise Value &mdash; the mathematical output of all decisions across all six roles. The <strong>secondary score</strong> is Decision Quality &mdash; assessed by the facilitator against the rubric in Section 3. Final scoring weights these two tracks as follows:</p>
+
+  <div class="stat-row">
+    <div class="stat-cell"><span class="stat-val">60%</span><span class="stat-lbl">Enterprise Value Score</span></div>
+    <div class="stat-cell"><span class="stat-val">30%</span><span class="stat-lbl">Decision Quality Rubric</span></div>
+    <div class="stat-cell"><span class="stat-val">10%</span><span class="stat-lbl">Bonus / Penalty Adjustments</span></div>
+  </div>
+
+  <p>This weighting ensures that a team which makes consistently poor decisions but happens to reach &#8377;22 Cr through lucky parameter values does not &ldquo;win&rdquo; the simulation over a team that demonstrated superior reasoning and cross-functional integration, even if their final EV is slightly lower.</p>
+
+  <div class="box-warn">
+    <strong>Important:</strong> The facilitator calculates the final EV score using the formula in Section 2, based on the KPI values recorded from each role&rsquo;s dashboard at H11. These values are self-reported by teams but may be challenged by the facilitator if they are inconsistent with decisions made during the simulation.
+  </div>
+
+  <span class="eyebrow">Section 2</span>
+  <h2>The Enterprise Value Formula &mdash; Detailed Mechanics</h2>
+  <hr class="crimson-rule">
+
+  <div class="score-formula">EV  =  (EBITDA &times; Sector_Multiple &times; Narrative_Modifier)
+     +  (Market_Share_Velocity &times; Revenue_Base &times; 0.4)
+     &minus;  (Morale_Penalty &times; 0.18)
+
+EBITDA               =  Opening &#8377;268.8 Cr &plusmn; decisions (CFO / COO / CHRO driven)
+Sector_Multiple      =  6.8&times; base
+                         + 0.4&times; if CPO ships competitive parity feature by Y3Q2
+                         + 0.3&times; if CMO brand index &ge; 70 at H11
+                         + 0.2&times; if CEO narrative aligned &ge; 2 board sessions
+                         &minus; 0.5&times; per crisis with no written response within time limit
+                         &minus; 0.3&times; if DSCR breached (fell below 1.20&times; any quarter)
+                         Range: 5.2&times; (floor) &rarr; 9.4&times; (ceiling)
+
+Narrative_Modifier   =  0.80  (turnaround frame: EV &lt; &#8377;20 Cr at H8 and no growth narrative)
+                         0.92  (mixed frame: inconsistent narrative across board sessions)
+                         1.00  (neutral: credible but undifferentiated)
+                         1.10  (growth frame: EV trajectory positive AND narrative aligned &ge; H8)
+
+Market_Share_Velocity=  (Final_MS &minus; 23.4%) &times; 4.2  [in Cr]
+                         e.g. Final MS = 21.0%: (21.0 &minus; 23.4) &times; 4.2 = &minus;&#8377;10.1 Cr
+                         e.g. Final MS = 25.0%: (25.0 &minus; 23.4) &times; 4.2 = +&#8377;6.7 Cr
+                         Floor: if MS &lt; 15%, EV calculation does not apply; team is disqualified
+
+Revenue_Base         =  &#8377;2,400 Cr opening
+                         &plus;&#8377;200 Cr if CPO AI feature ships by Y2Q4
+                         &minus;&#8377;180 Cr per production halt &gt; 2 weeks (Crisis II)
+                         &minus;&#8377;120 Cr if market share falls below 20% for 2+ consecutive quarters
+
+Morale_Penalty       =  max(0, (70 &minus; Final_CHRO_Morale) &times; 1.2 Cr)
+                         e.g. Morale = 55: (70 &minus; 55) &times; 1.2 = &minus;&#8377;18 Cr
+                         e.g. Morale = 70 or above: &#8377;0 penalty
+                         e.g. Morale = 45: (70 &minus; 45) &times; 1.2 = &minus;&#8377;30 Cr</div>
+
+  <h3>Worked Example &mdash; Median Team Performance</h3>
+  <div class="ev-calc-block">
+    <div class="ecb-head">Sample EV Calculation &mdash; Team with Mixed Performance</div>
+    <div class="ecb-body">
+      <div class="ev-row"><div><div class="ev-label">EBITDA &times; Sector Multiple &times; Narrative Modifier</div><div class="ev-formula">&#8377;295 Cr &times; 7.2&times; &times; 1.00&times;</div></div><div class="ev-value pos">&#8377;21.2 Cr</div></div>
+      <div class="ev-row"><div><div class="ev-label">Market Share Velocity Adjustment</div><div class="ev-formula">(22.1% &minus; 23.4%) &times; 4.2 = &minus;1.3 pp &times; &#8377;4.2 Cr</div></div><div class="ev-value neg">&minus;&#8377;5.5 Cr</div></div>
+      <div class="ev-row"><div><div class="ev-label">Revenue Base Adjustment</div><div class="ev-formula">Production halt &gt;2 weeks at Crisis II</div></div><div class="ev-value neg">&minus;&#8377;1.8 Cr</div></div>
+      <div class="ev-row"><div><div class="ev-label">Morale Penalty</div><div class="ev-formula">(70 &minus; 58) &times; &#8377;1.2 Cr</div></div><div class="ev-value neg">&minus;&#8377;14.4 Cr</div></div>
+      <div class="ev-row"><div><div class="ev-label">Crisis Response Penalty</div><div class="ev-formula">1 crisis without written response within time limit: &minus;0.5&times; on sector multiple (applied above)</div></div><div class="ev-value neg">&minus;&#8377;1.5 Cr</div></div>
+    </div>
+    <div class="ev-total"><div class="ev-total-label">Final Enterprise Value</div><div class="ev-total-value">&#8377;19.5 Cr</div></div>
+  </div>
+
+  <span class="eyebrow">Section 3</span>
+  <h2>Role KPI Scoring Rubrics</h2>
+  <hr class="crimson-rule">
+  <p>Each role is scored 1&ndash;5 on their primary KPI and two secondary KPIs. The role score contributes to the Decision Quality track (30% of total). Facilitator observes and records scores at each Board Review session and finalises at H11.</p>
+
+  <!-- CEO -->
+  <div class="role-score-card">
+    <div class="rsc-head ceo">
+      <div class="rsc-title">&#128065; Chief Executive Officer</div>
+      <div class="rsc-weight">Weight: 20% of Decision Quality track</div>
+    </div>
+    <div class="rsc-body">
+      <div class="kpi-row header">
+        <div class="kpi-cell header">KPI</div>
+        <div class="kpi-cell header">Score 5 (Exceptional)</div>
+        <div class="kpi-cell header">Score 3 (Adequate)</div>
+        <div class="kpi-cell header">Score 1 (Inadequate)</div>
+        <div class="kpi-cell header">Weight</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Enterprise Value</div>&#8377;22+ Cr at H11</div>
+        <div class="kpi-cell"><span class="score-val s5">&#8377;22+ Cr</span></div>
+        <div class="kpi-cell"><span class="score-val s3">&#8377;19&ndash;21.9 Cr</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;&#8377;18 Cr</span></div>
+        <div class="kpi-cell"><span class="score-val">50%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Board Confidence</div>Index &ge;75 at H11</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;75 / 100</span></div>
+        <div class="kpi-cell"><span class="score-val s3">60&ndash;74</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;50</span></div>
+        <div class="kpi-cell"><span class="score-val">30%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Narrative Alignment</div>Consistent across all 3 board sessions</div>
+        <div class="kpi-cell"><span class="score-val s5">1.10&times; modifier earned</span></div>
+        <div class="kpi-cell"><span class="score-val s3">1.00&times; modifier</span></div>
+        <div class="kpi-cell"><span class="score-val s1">0.80&times; modifier</span></div>
+        <div class="kpi-cell"><span class="score-val">20%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CFO -->
+  <div class="role-score-card">
+    <div class="rsc-head cfo">
+      <div class="rsc-title">&#128176; Chief Financial Officer</div>
+      <div class="rsc-weight">Weight: 20% of Decision Quality track</div>
+    </div>
+    <div class="rsc-body">
+      <div class="kpi-row header">
+        <div class="kpi-cell header">KPI</div>
+        <div class="kpi-cell header">Score 5</div>
+        <div class="kpi-cell header">Score 3</div>
+        <div class="kpi-cell header">Score 1</div>
+        <div class="kpi-cell header">Weight</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">DSCR</div>Never fell below 1.20&times;</div>
+        <div class="kpi-cell"><span class="score-val s5">Never breached; &ge;1.40&times; at H11</span></div>
+        <div class="kpi-cell"><span class="score-val s3">Never breached; 1.25&ndash;1.39&times; at H11</span></div>
+        <div class="kpi-cell"><span class="score-val s1">Breached at any point</span></div>
+        <div class="kpi-cell"><span class="score-val">40%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Free Cash Flow</div>Positive throughout</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;&#8377;120 L at H11</span></div>
+        <div class="kpi-cell"><span class="score-val s3">&#8377;40&ndash;119 L at H11</span></div>
+        <div class="kpi-cell"><span class="score-val s1">Negative FCF any quarter</span></div>
+        <div class="kpi-cell"><span class="score-val">35%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">CapEx ROI</div>Return on approved capital</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;2.0&times; demonstrated</span></div>
+        <div class="kpi-cell"><span class="score-val s3">1.5&ndash;1.9&times;</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;1.2&times; or unable to quantify</span></div>
+        <div class="kpi-cell"><span class="score-val">25%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CMO -->
+  <div class="role-score-card">
+    <div class="rsc-head cmo">
+      <div class="rsc-title">&#128225; Chief Marketing Officer</div>
+      <div class="rsc-weight">Weight: 15% of Decision Quality track</div>
+    </div>
+    <div class="rsc-body">
+      <div class="kpi-row header">
+        <div class="kpi-cell header">KPI</div><div class="kpi-cell header">Score 5</div><div class="kpi-cell header">Score 3</div><div class="kpi-cell header">Score 1</div><div class="kpi-cell header">Weight</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Market Share</div>Final share at H11</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;23% (maintained or grown)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">20&ndash;22.9%</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;18% (floor breach)</span></div>
+        <div class="kpi-cell"><span class="score-val">45%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">LTV/CAC Ratio</div>Unit economics health</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;4.5&times;</span></div>
+        <div class="kpi-cell"><span class="score-val s3">3.0&ndash;4.4&times;</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;2.5&times;</span></div>
+        <div class="kpi-cell"><span class="score-val">30%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Brand Erosion Index</div>Final index at H11</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;70 / 100</span></div>
+        <div class="kpi-cell"><span class="score-val s3">55&ndash;69</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;45 (pipeline damage)</span></div>
+        <div class="kpi-cell"><span class="score-val">25%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COO -->
+  <div class="role-score-card">
+    <div class="rsc-head coo">
+      <div class="rsc-title">&#9881;&#65039; Chief Operations Officer</div>
+      <div class="rsc-weight">Weight: 15% of Decision Quality track</div>
+    </div>
+    <div class="rsc-body">
+      <div class="kpi-row header">
+        <div class="kpi-cell header">KPI</div><div class="kpi-cell header">Score 5</div><div class="kpi-cell header">Score 3</div><div class="kpi-cell header">Score 1</div><div class="kpi-cell header">Weight</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Capacity Utilisation</div>Maintained in optimal band</div>
+        <div class="kpi-cell"><span class="score-val s5">82&ndash;92% throughout</span></div>
+        <div class="kpi-cell"><span class="score-val s3">70&ndash;81% or occasional dip</span></div>
+        <div class="kpi-cell"><span class="score-val s1">Production halt &gt;1 week any time</span></div>
+        <div class="kpi-cell"><span class="score-val">40%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Days Inventory Outstanding</div>Improvement from 68-day base</div>
+        <div class="kpi-cell"><span class="score-val s5">&le;54 days (benchmark)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">55&ndash;65 days</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&gt;75 days (working capital locked)</span></div>
+        <div class="kpi-cell"><span class="score-val">35%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Supplier SLA Compliance</div>Improvement from 78% base</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;92%</span></div>
+        <div class="kpi-cell"><span class="score-val s3">82&ndash;91%</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;75% (SLA breach penalties)</span></div>
+        <div class="kpi-cell"><span class="score-val">25%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CPO -->
+  <div class="role-score-card">
+    <div class="rsc-head cpo">
+      <div class="rsc-title">&#128300; Chief Product Officer</div>
+      <div class="rsc-weight">Weight: 15% of Decision Quality track</div>
+    </div>
+    <div class="rsc-body">
+      <div class="kpi-row header">
+        <div class="kpi-cell header">KPI</div><div class="kpi-cell header">Score 5</div><div class="kpi-cell header">Score 3</div><div class="kpi-cell header">Score 1</div><div class="kpi-cell header">Weight</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">R&amp;D Release Velocity</div>Improvement from 2.1&times; base</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;3.5&times; (competitive parity)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">2.5&ndash;3.4&times;</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;1.8&times; (further regression)</span></div>
+        <div class="kpi-cell"><span class="score-val">40%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Tech Debt Ratio</div>Reduction from 42% base</div>
+        <div class="kpi-cell"><span class="score-val s5">&le;28% (sustainably managed)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">29&ndash;38%</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&gt;50% (danger zone breach)</span></div>
+        <div class="kpi-cell"><span class="score-val">35%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Product Failure Rate</div>Reduction from 2.8% base</div>
+        <div class="kpi-cell"><span class="score-val s5">&le;1.0%</span></div>
+        <div class="kpi-cell"><span class="score-val s3">1.1&ndash;1.8%</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&gt;3.0% (warranty liability)</span></div>
+        <div class="kpi-cell"><span class="score-val">25%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHRO -->
+  <div class="role-score-card">
+    <div class="rsc-head chro">
+      <div class="rsc-title">&#129516; Chief Human Resources Officer</div>
+      <div class="rsc-weight">Weight: 15% of Decision Quality track</div>
+    </div>
+    <div class="rsc-body">
+      <div class="kpi-row header">
+        <div class="kpi-cell header">KPI</div><div class="kpi-cell header">Score 5</div><div class="kpi-cell header">Score 3</div><div class="kpi-cell header">Score 1</div><div class="kpi-cell header">Weight</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Regrettable Turnover</div>Reduction from 14.2% base</div>
+        <div class="kpi-cell"><span class="score-val s5">&le;7% (below target)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">8&ndash;11%</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&gt;18% (cascade threshold breached)</span></div>
+        <div class="kpi-cell"><span class="score-val">40%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Talent Health Score</div>Improvement from 61 base</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;75 (cascade-free zone)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">65&ndash;74 (above threshold)</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;50 (emergency trigger)</span></div>
+        <div class="kpi-cell"><span class="score-val">35%</span></div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-cell"><div class="kpi-metric">Upskilling Velocity</div>Improvement from 0.6&times; base</div>
+        <div class="kpi-cell"><span class="score-val s5">&ge;1.0&times; required (closed gap)</span></div>
+        <div class="kpi-cell"><span class="score-val s3">0.75&ndash;0.99&times;</span></div>
+        <div class="kpi-cell"><span class="score-val s1">&lt;0.5&times; (further regression)</span></div>
+        <div class="kpi-cell"><span class="score-val">25%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <span class="eyebrow">Section 4</span>
+  <h2>Decision Quality Rubric</h2>
+  <hr class="crimson-rule">
+  <p>The Decision Quality rubric is assessed holistically by the facilitator across the full simulation. It scores five dimensions on a 1&ndash;5 scale, equally weighted.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Dimension</th><th>Score 5</th><th>Score 4</th><th>Score 3</th><th>Score 2</th><th>Score 1</th></tr>
+    <tr class="hl-g">
+      <td><strong>Quantitative Reasoning</strong><br><span style="font-size:.8rem;color:var(--st)">Do decisions reference specific rupee values and formula components?</span></td>
+      <td>All decisions cite exact rupee impacts; formula components referenced unprompted</td>
+      <td>Most decisions quantified; minor gaps</td>
+      <td>Decisions quantified when prompted; some reliance on narrative</td>
+      <td>Frequent use of narrative over numbers; quantification only when pressed hard</td>
+      <td>Decisions made and defended narratively throughout; no quantification</td>
+    </tr>
+    <tr>
+      <td><strong>Cross-Functional Integration</strong><br><span style="font-size:.8rem;color:var(--st)">Do decisions acknowledge cascade consequences in peer functions?</span></td>
+      <td>Every significant decision names the peer-role consequence unprompted and quantifies it</td>
+      <td>Most cascades identified; some gaps in quantification</td>
+      <td>Cascades named when facilitated; not spontaneous</td>
+      <td>Decisions made in functional silos; cascades acknowledged only after consequences appear</td>
+      <td>No cross-functional acknowledgment; roles operate in isolation</td>
+    </tr>
+    <tr class="hl-g">
+      <td><strong>Crisis Response Quality</strong><br><span style="font-size:.8rem;color:var(--st)">Are written crisis responses specific, signed, and within time limits?</span></td>
+      <td>All three crisis responses written within time limit; signed by responsible executive; quantified</td>
+      <td>2 of 3 within time limit; all signed</td>
+      <td>All signed but 1&ndash;2 miss time limit; partial quantification</td>
+      <td>Responses verbal or unsigned; one crisis without written response</td>
+      <td>Multiple crises without written response; responses verbal and abstract</td>
+    </tr>
+    <tr>
+      <td><strong>Board Session Performance</strong><br><span style="font-size:.8rem;color:var(--st)">Does every role speak on record? Are answers specific and owned?</span></td>
+      <td>All roles speak unprompted; every answer owns the decision and cites data; no CEO proxy-answering</td>
+      <td>All roles speak; occasional CEO proxy-answering corrected quickly</td>
+      <td>All roles speak when called; some reliance on CEO to frame answers</td>
+      <td>1&ndash;2 roles consistently silent; CEO frequently answers for others</td>
+      <td>Multiple roles silent across sessions; facilitator must force every answer</td>
+    </tr>
+    <tr class="hl-g">
+      <td><strong>Trade-off Acknowledgment</strong><br><span style="font-size:.8rem;color:var(--st)">Are hard trade-offs named openly, or are they avoided?</span></td>
+      <td>Trade-offs named explicitly before decisions; losing parties verbally confirm the consequence</td>
+      <td>Most trade-offs named; confirmation sometimes omitted</td>
+      <td>Trade-offs named when asked; not volunteered</td>
+      <td>Trade-offs discovered only when consequences appear; not acknowledged in advance</td>
+      <td>Trade-offs consistently avoided; team presents decisions as consequence-free</td>
+    </tr>
+  </table></div>
+
+  <span class="eyebrow">Section 5</span>
+  <h2>Bonus Premiums &amp; Penalty Conditions</h2>
+  <hr class="crimson-rule">
+
+  <div class="courage-box">
+    <h3>&#43; Courage Premium &mdash; +5% to Final EV Score</h3>
+    <p>Awarded at facilitator discretion when a team makes a decision that is <em>clearly right in the long term but painful in the short term</em> &mdash; and can articulate precisely what it costs. Examples that qualify:</p>
+    <ul class="styled">
+      <li>CHRO resists headcount cut demanded by CFO, quantifies the net EV cost of compliance, and holds the position in the board session under pressure</li>
+      <li>COO invests in near-shore supply chain at H2 despite CFO objection, citing Crisis II risk explicitly and accepting the fixed cost increase on the record</li>
+      <li>CPO chooses to pay down tech debt over shipping new features when the competitive pressure is at its highest, defending the decision with a quantified velocity model</li>
+      <li>CEO rejects Granite Capital&rsquo;s demands in full with a board vote, having pre-modelled the EV consequence of compliance vs. resistance</li>
+    </ul>
+    <p>Only one Courage Premium may be awarded per team per simulation run.</p>
+  </div>
+
+  <div class="penalty-box">
+    <h3>&#8722; Penalty Conditions &mdash; Applied as Sector Multiple Reduction</h3>
+    <div class="tbl-wrap"><table>
+      <tr><th>Condition</th><th>Penalty</th><th>Applied When</th></tr>
+      <tr class="hl-c"><td>Crisis response not written within time limit</td><td>&minus;0.5&times; Sector Multiple per instance</td><td>Facilitator records at time of inject</td></tr>
+      <tr class="hl-c"><td>DSCR breach (fell below 1.20&times; in any quarter)</td><td>&minus;0.3&times; Sector Multiple</td><td>Recorded at H7 or H9 emergency trigger</td></tr>
+      <tr class="hl-c"><td>Role silent in a Board Review session (not speaking on record)</td><td>&minus;3 pts Decision Quality per instance</td><td>Facilitator records during H3, H8, H11</td></tr>
+      <tr class="hl-c"><td>CEO answers for another role without correction</td><td>&minus;2 pts Decision Quality per instance</td><td>Facilitator records in board sessions</td></tr>
+      <tr class="hl-c"><td>Talent Health drops below 50 without written CHRO response</td><td>&minus;0.2&times; Sector Multiple</td><td>Applied at H11 if trigger fired at any point</td></tr>
+      <tr class="hl-c"><td>Market share falls below 15% (EV floor breach)</td><td>Team disqualified from EV competition; Decision Quality track only</td><td>Applied at H11 if breach confirmed</td></tr>
+    </table></div>
+  </div>
+
+  <span class="eyebrow">Section 6</span>
+  <h2>Cascade Adjustment Reference Table</h2>
+  <hr class="crimson-rule">
+  <p>Use this table to apply cascade adjustments to EBITDA before entering the EV formula. Record each cascade that fired during the simulation and sum the adjustments.</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Cascade</th><th>Trigger Condition</th><th>EBITDA Impact</th><th>Notes</th></tr>
+    <tr><td>CHRO&rarr;COO Production</td><td>Talent Health &lt;70</td><td>&minus;0.64% per 10-pt drop below 70</td><td>Applied per quarter below threshold</td></tr>
+    <tr><td>CFO CapEx Restriction&rarr;COO Capacity</td><td>CapEx approved &lt;40% of requests</td><td>&minus;2.8 pp EBITDA within 2 quarters</td><td>One-time adjustment</td></tr>
+    <tr><td>CMO Discount&rarr;Gross Margin</td><td>Discount programme &ge;12%</td><td>&minus;0.9 pp per 3% discount point</td><td>Applied to gross margin, flows to EBITDA</td></tr>
+    <tr><td>COO Offshore Config&rarr;Crisis II Halt</td><td>Near-shore &lt;40% AND Crisis II triggered</td><td>&minus;&#8377;84 Cr Revenue (3-wk halt)</td><td>Revenue impact, not EBITDA %</td></tr>
+    <tr><td>CPO AI Features&rarr;COO Yield</td><td>CPO feature allocation &gt;70%</td><td>&minus;13 pp yield rate &rarr; +&#8377;3,200/unit COGS</td><td>Apply COGS inflation to EBITDA margin</td></tr>
+    <tr><td>CHRO Headcount Cut&rarr;Attrition</td><td>Any headcount reduction &gt;5%</td><td>&minus;&#8377;12.6 Cr net (gross save: &#8377;8.4 Cr)</td><td>Net of savings and attrition cost</td></tr>
+    <tr><td>CHRO&rarr;CPO R&amp;D Velocity</td><td>Regrettable turnover &gt;8%</td><td>&minus;0.7&times; CPO velocity per 3pp above 8%</td><td>Affects sector multiple (CPO contribution)</td></tr>
+  </table></div>
+
+  <div class="doc-footer">
+    <span>Iron Horizon &mdash; Executive Strategy Simulation</span>
+    <span>Scoring Logic &middot; Sathiyaseelan Balasundaram &middot; SBM, CHRIST (Deemed to be University)</span>
+  </div>
+</div>
+</body>
+</html>
